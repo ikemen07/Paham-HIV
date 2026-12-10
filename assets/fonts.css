@@ -1,0 +1,16 @@
+/* Fraunces: serif hangat dengan karakter manusiawi, cocok untuk topik kesehatan yang sensitif.
+   Bricolage Grotesque: sans-serif berkarakter untuk antarmuka dan teks panjang. */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url(font-fraunces.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(font-bricolage.woff2) format('woff2');
+}

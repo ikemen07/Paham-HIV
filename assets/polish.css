@@ -1,0 +1,98 @@
+/* PAHAM HIV, lapisan polish UI/UX. Dimuat paling akhir; tidak mengubah logika JS.
+ * Fokus: aksesibilitas (kontras, target sentuh, fokus, reduced-motion), konsistensi interaksi,
+ * dan kerapian mobile. Identitas visual (teal + emas + pita merah) dipertahankan.
+ */
+
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --tap-min: 44px;
+}
+
+/* Teks seleksi & scroll yang selaras merek */
+::selection { background: color-mix(in oklab, var(--j-gold-soft, #e6c36e) 70%, white); color: #0d2b29; }
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* ---------- Registrasi ---------- */
+/* Form registrasi memang terang; jangan biarkan mode gelap merusak kontrol bawaan (radio/date/select) */
+.reg { color-scheme: light; }
+
+.reg-card { animation: card-in .55s var(--ease-out) both; }
+@keyframes card-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+.rf > label, .rf > legend { letter-spacing: .005em; }
+.rf input::placeholder { color: #5b6f6c; opacity: 1; }
+.rf input[type="text"]:focus-visible, .rf input[type="number"]:focus-visible,
+.rf input[type="date"]:focus-visible, .rf select:focus-visible {
+  outline: 3px solid var(--j-gold, #d2ab52); outline-offset: 1px;
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--j-gold, #d2ab52) 25%, transparent);
+}
+/* Opsi belum dipilih tidak boleh terlihat nonaktif (abu-abu pucat) */
+.rf-opt, .rf-opt span { color: #2c4a47; }
+.rf-opt { transition: border-color .15s, background-color .15s, box-shadow .15s; }
+.rf-opt:hover { border-color: var(--j-700, #0d6f69); background: var(--j-50, #eef9f7); }
+.rf-opt:has(input:checked), .rf-opt:has(input:checked) span { color: var(--j-900, #0a4743); font-weight: 700; }
+
+.reg-btn { transition: transform .15s var(--ease-out), box-shadow .15s var(--ease-out), filter .15s; }
+.reg-btn:hover { transform: translateY(-1px); }
+.reg-btn:active { transform: translateY(3px); }
+
+/* ---------- HUD dunia petualangan: target sentuh >= 44px ---------- */
+.adv-book-pill {
+  min-height: 28px; display: inline-flex; align-items: center;
+  padding: 4px 6px; margin: -4px -6px; font-size: .8rem;
+  text-underline-offset: 3px; border-radius: 6px;
+}
+.adv-book-pill:hover { color: var(--j-900, #0a4743); background: color-mix(in oklab, var(--j-200, #bfe6e1) 55%, transparent); }
+.adv-hud-left { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* ---------- Tombol & fokus global ---------- */
+.jbtn, .btn-primary, .btn-secondary, button { touch-action: manipulation; }
+.jbtn, .btn-primary { transition: transform .15s var(--ease-out), box-shadow .15s var(--ease-out), filter .15s; }
+.jbtn:hover:not(:disabled), .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
+.jbtn:active:not(:disabled), .btn-primary:active:not(:disabled) { transform: translateY(1px); }
+:focus-visible { outline-offset: 3px; }
+.skip-link:focus-visible { outline: 3px solid var(--j-gold, #d2ab52); }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 900px) {
+  /* Judul kartu tidak boleh bertabrakan dengan ornamen sudut */
+  .reg-card-head { padding: .9rem 2.2rem 0; }
+  .reg-card-head h1 { font-size: clamp(1.15rem, 5.4vw, 1.5rem); }
+  .reg-logo .reg-title, .reg-logo h1, .reg-logo strong { text-wrap: balance; }
+  .reg-card { margin-inline: auto; }
+}
+@media (max-width: 420px) {
+  .rf-pair { grid-template-columns: 1fr; }
+  .rf-radio-row { gap: .5rem; }
+  .rf-opt { flex: 1 1 calc(50% - .5rem); justify-content: flex-start; }
+  .adv-user-name { max-width: 110px; }
+}
+
+/* Aman untuk perangkat berponi (notch) */
+.adv-hud-left { top: max(.9rem, env(safe-area-inset-top)); left: max(.9rem, env(safe-area-inset-left)); }
+
+/* ---------- Preferensi gerak ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  .reg-btn, .jbtn, .btn-primary { border: 2px solid ButtonText; }
+}
+
+/* ---------- Buku pengetahuan: ukuran konsisten di semua halaman (spread / pencegahan / sampul) ---------- */
+.jbook { --jbook-page-h: 345px; }
+.jbook-page { min-height: var(--jbook-page-h); }
+@media (max-width: 900px) { .jbook { --jbook-page-h: 380px; } }
+@media (max-width: 720px) { .jbook { --jbook-page-h: 360px; } }
+/* Lebar kartu buku dikunci agar tidak ikut menyusut/melebar mengikuti isi halaman */
+.jcard-respawn { width: min(calc(100vw - 2rem), 820px); }
+@media (max-width: 720px) { .jbook { --jbook-page-h: 400px; } }
+@media (max-width: 400px) { .jbook { --jbook-page-h: 450px; } }
+@media (max-width: 340px) { .jbook { --jbook-page-h: 470px; } }

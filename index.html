@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#2b1613">
+  <title>PAHAM HIV: Edukasi Interaktif HIV/AIDS</title>
+  <meta name="description" content="PAHAM HIV: Website edukasi interaktif HIV/AIDS, pencegahan ABCDE, pengurangan stigma terhadap ODHIV, permainan edukatif, dan evaluasi pemahaman.">
+  <meta property="og:title" content="PAHAM HIV">
+  <meta property="og:description" content="Kenali HIV/AIDS, pahami cara pencegahan, dan uji pengetahuanmu bersama PAHAM HIV.">
+  <meta property="og:type" content="website">
+  <script>
+    /* Terapkan tema tersimpan (atau preferensi sistem) sebelum render pertama agar tidak berkedip */
+    (function () {
+      try {
+        var raw = localStorage.getItem("paham_hiv_session_v1") || sessionStorage.getItem("paham_hiv_session_v1");
+        var theme = raw ? JSON.parse(raw).theme : null;
+        if (theme !== "light" && theme !== "dark") {
+          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+        document.documentElement.classList.toggle("dark", theme === "dark");
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute("content", theme === "dark" ? "#2b1613" : "#f6f0e4");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" href="assets/favicon.ico">
+  <link rel="preload" href="assets/font-fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/font-bricolage.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/paham-hiv.css">
+  <link rel="stylesheet" href="assets/redesign.css">
+  <link rel="stylesheet" href="assets/journey.css">
+  <link rel="stylesheet" href="assets/polish.css">
+  <script src="assets/js/config.js" defer></script>
+  <script src="assets/js/storage.js" defer></script>
+  <script src="assets/js/data.js" defer></script>
+  <script src="assets/js/games.js" defer></script>
+  <script src="assets/js/characters.js" defer></script>
+  <script src="assets/js/transitions.js" defer></script>
+  <script src="assets/js/adventure.js" defer></script>
+  <script src="assets/js/journey-pages.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+  <a href="#app-main" class="skip-link">Lewati ke konten utama</a>
+  <div id="top" class="min-h-screen bg-background text-foreground">
+    <header class="app-header hidden" id="app-header">
+      <div class="app-header-inner">
+        <div class="header-user-hud" id="header-user-hud">
+          <div class="user-avatar-circle" id="header-avatar"></div>
+          <div class="user-hud-meta">
+            <span class="user-hud-name" id="header-user-name"></span>
+            <span class="user-hud-sub">PAHAM HIV</span>
+          </div>
+        </div>
+
+      </div>
+    </header>
+
+    <main id="app-main" class="app-main" tabindex="-1" aria-label="Konten pembelajaran"></main>
+    <p id="route-announcer" class="sr-only" role="status" aria-live="polite"></p>
+
+    <footer class="app-footer hidden" id="app-footer">
+      <p>PAHAM HIV · Edukasi kesehatan HIV/AIDS dan anti-stigma terhadap ODHIV.</p>
+      <p>Layanan informasi resmi: <a href="tel:1500567" class="footer-link">Halo Kemenkes 1500-567</a></p>
+    </footer>
+  </div>
+</body>
+</html>

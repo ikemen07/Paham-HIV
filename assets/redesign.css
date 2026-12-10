@@ -1,0 +1,674 @@
+/* PAHAM HIV, redesign layer. Dimuat paling akhir; logika JS tidak diubah.
+ * Design Read: edukasi kesehatan interaktif untuk remaja dan dewasa muda Indonesia,
+ * bahasa visual editorial hangat (kertas, tinta, pita merah), ENERGY 3 / RHYTHM 3 / MOTION 2.
+ * Alasan tiap keputusan:
+ *  - Kertas hangat + tinta: topik sensitif, perlu terasa manusiawi, bukan klinis/teknologi.
+ *  - Merah pita = satu-satunya warna merek (simbol HIV/AIDS). Aksen kedua: kuning kunyit, hanya untuk sorotan.
+ *  - Fraunces untuk judul (hangat, berkarakter), Bricolage Grotesque untuk UI (terbaca, tidak generik).
+ *  - Motif identitas: "benang pita", garis merah tebal yang berulang di eyebrow, stepper, dan latar hero.
+ *  - Bayangan keras (offset) hanya untuk kartu utama dan tombol utama sebagai penanda elevasi.
+ */
+
+:root {
+  --radius: 0.375rem;
+  --paper: oklch(0.955 0.022 82);
+  --ink: oklch(0.2 0.025 30);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: oklch(0.985 0.012 85);
+  --card-foreground: var(--ink);
+  --secondary: oklch(0.925 0.03 80);
+  --muted: oklch(0.925 0.03 80);
+  --accent: oklch(0.91 0.05 85);
+  --muted-foreground: oklch(0.42 0.03 40);
+  --border: oklch(0.2 0.025 30 / 22%);
+  --input: oklch(0.2 0.025 30 / 55%);
+  --brand: oklch(0.52 0.22 27);
+  --brand-strong: oklch(0.5 0.22 27);
+  --brand-text: oklch(0.48 0.21 27);
+  --brand-soft: oklch(0.52 0.22 27 / 11%);
+  --focus-ring: oklch(0.48 0.21 27);
+  --sun: oklch(0.86 0.16 88);
+  --line: oklch(0.2 0.025 30 / 85%);
+  --shadow-hard: 4px 4px 0 var(--ink);
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-ui: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --header-h: 6.5rem;
+}
+
+.dark {
+  --paper: oklch(0.17 0.022 28);
+  --ink: oklch(0.95 0.02 85);
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: oklch(0.225 0.028 28);
+  --card-foreground: var(--ink);
+  --secondary: oklch(0.27 0.03 28);
+  --muted: oklch(0.27 0.03 28);
+  --accent: oklch(0.3 0.04 40);
+  --muted-foreground: oklch(0.76 0.02 80);
+  --border: oklch(0.95 0.02 85 / 20%);
+  --input: oklch(0.95 0.02 85 / 50%);
+  --brand: oklch(0.66 0.21 27);
+  --brand-strong: oklch(0.55 0.21 27);
+  --brand-text: oklch(0.74 0.16 27);
+  --brand-soft: oklch(0.66 0.21 27 / 16%);
+  --focus-ring: oklch(0.82 0.14 85);
+  --sun: oklch(0.84 0.15 88);
+  --line: oklch(0.95 0.02 85 / 80%);
+  --shadow-hard: 4px 4px 0 oklch(0.66 0.21 27);
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-ui);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+h1, h2, h3, h4,
+.font-serif,
+.page-title,
+.hero-h1,
+.brand-text {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+::selection {
+  background: var(--sun);
+  color: oklch(0.2 0.025 30);
+}
+
+/* ---------- Header: bilah tinta + benang langkah ---------- */
+.app-header {
+  background: var(--paper);
+  backdrop-filter: none;
+  border-bottom: 2px solid var(--line);
+}
+
+.app-header-inner {
+  padding: 0.7rem 1.25rem 0.6rem;
+}
+
+.brand-text {
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.brand-ribbon {
+  width: 24px;
+  height: 31px;
+  transform: rotate(-8deg);
+  transition: transform 0.3s;
+}
+
+.brand-mark:hover .brand-ribbon {
+  transform: rotate(8deg);
+}
+
+.header-btn {
+  border: 1.5px solid var(--line);
+  border-radius: 4px;
+  font-size: 0.85rem;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 600;
+}
+
+.header-btn:hover {
+  background: var(--sun);
+  color: oklch(0.2 0.025 30);
+  border-color: var(--line);
+}
+
+.user-pill {
+  border-radius: 4px;
+  background: var(--sun);
+  color: oklch(0.2 0.025 30);
+  border: 1.5px solid var(--line);
+}
+
+.header-stepper {
+  gap: 0;
+  padding: 0.5rem 0 0.2rem;
+  position: relative;
+}
+
+.step-chip {
+  position: relative;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+  padding: 0.25rem 0.9rem 0.25rem 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.step-chip:not(:last-child)::after {
+  content: "";
+  width: 1.1rem;
+  height: 3px;
+  margin-left: 0.55rem;
+  background: var(--border);
+  border-radius: 2px;
+}
+
+.step-chip.is-done:not(:last-child)::after {
+  background: var(--brand);
+}
+
+.step-chip .step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  background: transparent;
+  font-size: 0.78rem;
+}
+
+.step-chip.is-done {
+  border: 0;
+  color: var(--foreground);
+}
+
+.step-chip.is-done .step-num {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.step-chip.is-active {
+  background: transparent;
+  border: 0;
+  color: var(--foreground);
+  font-weight: 700;
+}
+
+.step-chip.is-active .step-num {
+  background: var(--brand-strong);
+  border-color: var(--brand-strong);
+  color: #fff;
+}
+
+.header-progress {
+  height: 5px;
+  background: transparent;
+}
+
+#header-progress-fill {
+  background: var(--brand);
+  border-radius: 0 3px 3px 0;
+}
+
+/* ---------- Ritme halaman ---------- */
+.app-main {
+  overflow-x: clip;
+  max-width: 1240px;
+  padding: 3rem 1.25rem 5rem;
+}
+
+.page-section {
+  gap: 2.25rem;
+}
+
+.page-section > * {
+  animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.page-section > :nth-child(2) { animation-delay: 0.06s; }
+.page-section > :nth-child(3) { animation-delay: 0.12s; }
+.page-section > :nth-child(n+4) { animation-delay: 0.18s; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Eyebrow: kalimat biasa + benang pita, tanpa huruf kapital berjarak lebar */
+.eyebrow,
+.section-eyebrow {
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--brand-text);
+}
+
+.eyebrow-line {
+  width: 34px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--brand);
+}
+
+.page-title {
+  font-size: clamp(2.2rem, 5.6vw, 4.4rem);
+  font-weight: 700;
+  max-width: 20ch;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.page-subtitle,
+.hero-lead {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+  max-width: 56ch;
+}
+
+/* ---------- Tombol ---------- */
+.btn-primary,
+.btn-secondary {
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  border: 2px solid var(--line);
+  transition: transform 0.15s, box-shadow 0.15s, background-color 0.2s;
+}
+
+.btn-primary {
+  background: var(--brand-strong);
+  border-color: var(--line);
+  color: #fff;
+  box-shadow: 3px 3px 0 var(--line);
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--line);
+  filter: none;
+}
+
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--line);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--foreground);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--sun);
+  color: oklch(0.2 0.025 30);
+}
+
+.btn-lg { min-height: 54px; font-size: 1.1rem; }
+
+.page-nav-footer {
+  border-top: 2px solid var(--line);
+  padding-top: 1.75rem;
+  margin-top: 1rem;
+}
+
+/* ---------- Halaman 1: hero + formulir ---------- */
+.hero-grid {
+  position: relative;
+  gap: 3.5rem;
+  align-items: start;
+}
+
+.hero-grid::before {
+  content: "";
+  position: absolute;
+  right: -4%;
+  top: -6%;
+  width: min(46vw, 520px);
+  aspect-ratio: 64 / 84;
+  background: var(--brand);
+  opacity: 0.13;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 84' fill='none'%3E%3Cpath d='M22 76L36.5 41C40.5 31.5 41 21 36.5 14C33 8.5 26 8.5 22.5 14C18 21 19 31.5 23.5 41L42 76' stroke='black' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 84' fill='none'%3E%3Cpath d='M22 76L36.5 41C40.5 31.5 41 21 36.5 14C33 8.5 26 8.5 22.5 14C18 21 19 31.5 23.5 41L42 76' stroke='black' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(14deg);
+  pointer-events: none;
+}
+
+.hero-grid > * { position: relative; }
+
+.hero-h1 {
+  font-size: clamp(3.4rem, 11vw, 8.5rem);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.04em;
+}
+
+.hero-title-row { align-items: flex-end; gap: 1rem; }
+.hero-ribbon { width: clamp(44px, 8vw, 92px); height: auto; flex: none; transform: rotate(-10deg); }
+
+.hero-points {
+  counter-reset: pt;
+  border-top: 2px solid var(--line);
+}
+
+.hero-points li {
+  border-bottom: 1px solid var(--border);
+  font-size: 1.02rem;
+}
+
+.hero-points li > :first-child,
+.hero-points li::before {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--brand-text);
+}
+
+.identity-card,
+.posttest-card,
+.result-card,
+.closing-card,
+.choice-gate-card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  box-shadow: var(--shadow-hard);
+}
+
+.identity-title {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 700;
+}
+
+.form-field label {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+input,
+select,
+textarea {
+  background: var(--paper);
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  color: var(--foreground);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.field-err {
+  color: var(--brand-text);
+  font-weight: 600;
+}
+
+/* ---------- Kartu konten: sudut dan ritme dibedakan ---------- */
+.stat-card,
+.compare-card,
+.abcde-card,
+.timeline-card,
+.game-pick-card,
+.mindrush-card,
+.stigma-question-card,
+.arv-panel,
+.extra-protection,
+.uu-callout,
+.hook-banner {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  box-shadow: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.game-pick-card:hover,
+.abcde-card:hover,
+.timeline-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--line);
+}
+
+.stat-card.is-featured,
+.hook-banner {
+  background: var(--brand-strong);
+  color: #fff;
+  border-color: var(--line);
+  box-shadow: var(--shadow-hard);
+}
+
+.stat-card.is-featured *,
+.hook-banner *,
+.hook-banner { color: #fff; opacity: 1; }
+
+.stat-number {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.9rem, 3.1vw, 2.7rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.stats-grid > :nth-child(even),
+.abcde-list > :nth-child(even),
+.game-picker-grid > :nth-child(2) {
+  margin-top: 1.5rem;
+}
+
+.abcde-letter,
+.step-num,
+.timeline-year {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--brand-text);
+}
+
+.abcde-letter { font-size: clamp(3rem, 6vw, 4.5rem); line-height: 0.9; }
+
+.stat-pill,
+.compare-badge,
+.requiz-badge,
+.mindrush-mode-tag {
+  border-radius: 3px;
+  border: 1.5px solid var(--line);
+  background: var(--sun);
+  color: oklch(0.18 0.025 30);
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.stat-pill span,
+.stat-pill strong {
+  color: oklch(0.18 0.025 30);
+}
+
+/* ---------- Arena permainan dan modal ---------- */
+.game-arena,
+.guess-shell,
+.shinfact-arena,
+.requiz-arena,
+.mindrush-arena,
+.game-modal-card,
+.requiz-modal-card,
+.storyboard-player,
+.video-player-frame {
+  border: 2px solid var(--line);
+  border-radius: 6px;
+}
+
+.game-modal-backdrop {
+  backdrop-filter: none;
+  background: oklch(0.12 0.02 28 / 78%);
+}
+
+.choice-btn,
+.pt-opt-label,
+.guess-tile-btn {
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  background: var(--card);
+  transition: transform 0.15s, background-color 0.2s;
+}
+
+.choice-btn:hover,
+.pt-opt-label:hover,
+.guess-tile-btn:hover {
+  background: var(--accent);
+  transform: translateX(3px);
+}
+
+.is-correct { border-color: var(--ok) !important; }
+.is-wrong { border-color: var(--brand) !important; }
+
+/* ---------- Penutup ---------- */
+.closing-headline,
+.closing-slogan,
+.thanks-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.helpline-link,
+.footer-link {
+  font-weight: 700;
+  color: var(--brand-text);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Footer ---------- */
+.app-footer {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+  border-top: 2px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem 2rem;
+  font-size: 0.95rem;
+  color: var(--muted-foreground);
+}
+
+.app-footer .footer-link { font-size: 1.15rem; }
+
+/* ---------- Responsif ---------- */
+@media (max-width: 720px) {
+  .app-main { padding: 2rem 1rem 4rem; }
+  .stats-grid > :nth-child(even),
+  .abcde-list > :nth-child(even),
+  .game-picker-grid > :nth-child(2) { margin-top: 0; }
+  .hero-grid::before { width: 70vw; right: -18%; top: 0; }
+  .header-controls { margin-left: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-section > *,
+  .brand-ribbon { animation: none !important; transition: none !important; }
+}
+
+.compare-badge,
+.requiz-badge,
+.mindrush-mode-tag,
+.stat-pill {
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.85rem;
+}
+
+/* ---------- Penyempurnaan setelah uji tampilan ---------- */
+.page-title { max-width: 26ch; }
+
+/* ABCDE: huruf besar tanpa kotak, kartu bergeser bergantian agar ritme tidak seragam */
+.abcde-list > * { margin-top: 0; }
+.abcde-list > :nth-child(even) { margin-left: clamp(0px, 6vw, 5rem); }
+.abcde-letter {
+  background: transparent;
+  border: 0;
+  width: auto;
+  min-width: 1.2em;
+  color: var(--brand-text);
+  font-size: clamp(3.4rem, 7vw, 5.2rem);
+}
+
+/* Arena tebak-tebakan */
+.guess-shell { padding: 1.25rem; background: var(--paper); }
+.guess-card { border-radius: 4px; border: 2px solid var(--line); }
+.guess-stage-label { padding-bottom: 0.4rem; }
+.guess-timer { border-radius: 4px; border: 2px solid var(--line); }
+.guess-progress-track { height: 8px; border-radius: 4px; }
+.guess-progress-fill { background: var(--brand); border-radius: 4px; }
+
+/* Merah hanya untuk aksi utama per layar: tombol kartu game memakai tinta */
+.game-pick-card .btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 3px 3px 0 var(--brand);
+}
+.choice-gate-btns { margin-top: 1.5rem; gap: 0.9rem; }
+.mode-notice { border: 2px solid var(--line); border-radius: 4px; background: var(--sun); color: oklch(0.2 0.025 30); }
+
+.header-stepper .step-chip.is-done .step-num { color: var(--paper); }
+@media (max-width: 720px) { .hero-grid::before { opacity: 0.09; } }
+
+/* ---------- Bilah profil ringkas (Halaman Game, Post-Test, Penutup) ---------- */
+.header-user-hud {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.user-avatar-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  border: 2px solid var(--line);
+  background: var(--secondary);
+}
+.user-avatar-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+.user-hud-meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+.user-hud-name {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--foreground);
+}
+.user-hud-sub {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--brand-text);
+}
+.page-nav-end {
+  justify-content: flex-end;
+}
