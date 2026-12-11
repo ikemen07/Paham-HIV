@@ -95,4 +95,28 @@ p { text-wrap: pretty; }
 .jcard-respawn { width: min(calc(100vw - 2rem), 820px); }
 @media (max-width: 720px) { .jbook { --jbook-page-h: 400px; } }
 @media (max-width: 400px) { .jbook { --jbook-page-h: 450px; } }
-@media (max-width: 340px) { .jbook { --jbook-page-h: 470px; } }
+@media (max-width: 340px) { .jbook { --jbook-page-h: 510px; } }
+
+/* ---------- Buku di HP: tetap dua halaman berdampingan seperti di laptop ----------
+   Sebelumnya di <=720px halaman ditumpuk menjadi satu kolom sehingga buku jadi sangat tinggi
+   dan lembar yang berputar (.jflip-leaf, selalu di separuh kanan) tidak menutupi halaman yang tepat. */
+@media (max-width: 720px) {
+  .adv-modal-backdrop { padding: .5rem; }
+  .jcard-respawn { width: calc(100vw - 1rem); padding: .7rem; gap: .6rem; border-width: 4px; }
+  .jcard-respawn .jcard-title { font-size: 1.1rem; }
+  .jbook { grid-template-columns: 1fr 8px 1fr; gap: 0; padding: 6px; border-width: 2px; border-radius: 10px; --jbook-page-h: 440px; }
+  .jbook-spine { height: auto; }
+  .jbook-page { padding: .55rem .5rem; gap: .4rem; border-radius: 4px; overflow: hidden; }
+  .jbook-kicker { font-size: .68rem; }
+  .jbook-quote { font-size: .9rem; }
+  .jbook-head { font-size: .74rem; padding-bottom: .25rem; }
+  .jbook-entries { gap: .3rem; }
+  .jbook-entry { padding: .3rem .4rem; font-size: .72rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .jbook-entry.is-target { min-height: 2.2rem; }
+  .jflip-leaf { top: 6px; bottom: 6px; left: calc(50% + 4px); right: 6px; transform-origin: -4px 50%; }
+  .jbook-blank-lines { gap: 1.2rem; padding-top: 1.4rem; }
+  .jbook-top-bar { gap: .5rem; }
+  .jbook-top-actions .jbtn, .jbook-top-bar .jbtn { padding: .45rem .8rem; font-size: .85rem; }
+}
+@media (max-width: 400px) { .jbook { --jbook-page-h: 440px; } }
+@media (max-width: 340px) { .jbook { --jbook-page-h: 510px; } }

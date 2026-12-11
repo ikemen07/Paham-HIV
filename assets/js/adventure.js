@@ -597,9 +597,20 @@ window.PAHAM_ADVENTURE = (() => {
         el.style.left = `${at(g)}px`;
       });
       const houseOffset = narrow ? 190 : Math.max(210, stageW * 0.17);
+      /* HP: karakter berhenti ~0.012 * trackLen sebelum titik rumah (saat dialog dipicu). Jarak itu
+         ikut dihitung supaya NPC tidak keluar layar dan berdiri dekat karakter, seperti di laptop. */
+      const stopDx = 0.012 * trackLen;
+      const houseW = Math.min(390, Math.max(270, stageW * 0.28));
       stage.querySelectorAll("[data-bridge]").forEach((el) => {
         const g = parseFloat(el.dataset.g);
-        el.style.left = `${at(g) + houseOffset}px`;
+        let off = houseOffset;
+        if (narrow) {
+          const npcW = (el.querySelector(".wh-npc") || {}).offsetWidth || 114;
+          const room = stageW - 10 - npcW - (charScreenX(g) + charW); /* ruang kanan NPC */
+          const gap = Math.max(12, Math.min(30, room));
+          off = Math.round(charW / 2 + gap + 0.3 * houseW - stopDx);
+        }
+        el.style.left = `${at(g) + off}px`;
       });
       q('[data-role="prev-gate"]').style.left = `${at(gateG)}px`;
       q('[data-role="fork"]').style.left = `${at(1) + stageW * 0.02}px`;
