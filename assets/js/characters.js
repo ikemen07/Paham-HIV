@@ -121,11 +121,12 @@ window.PAHAM_CHARACTERS = (() => {
   function npc({ variant = "nina", label = "Teman penanya" } = {}) {
     const palettes = {
       nina: { jacket: "#c9584a", hair: "#42271b", pants: "#394867", bun: true },
-      raka: { jacket: "#2e6f95", hair: "#2b1d14", pants: "#4a4e58", bun: false },
-      sari: { jacket: "#7a5195", hair: "#3d2419", pants: "#2f4858", bun: true }
+      daniel: { jacket: "#2e6f95", hair: "#2b1d14", pants: "#4a4e58", bun: false },
+      oshin: { jacket: "#7a5195", hair: "#3d2419", pants: "#2f4858", bun: true }
     };
     const p = palettes[variant] || palettes.nina;
     const tag = variant.charAt(0).toUpperCase() + variant.slice(1);
+    const tagW = Math.round(12 + tag.length * 5.8);
     return `
 <svg class="ch ch-npc" viewBox="0 0 120 250" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg">
   <ellipse cx="60" cy="244" rx="34" ry="5" fill="#183028" opacity=".18"/>
@@ -140,8 +141,8 @@ window.PAHAM_CHARACTERS = (() => {
   <rect x="37" y="68" width="46" height="84" rx="13" fill="${p.jacket}"/>
   <rect x="52" y="68" width="16" height="76" rx="3" fill="#fff8ec"/>
   <g class="ch-nametag">
-    <rect x="41" y="88" width="38" height="16" rx="5" fill="#fffaf0" stroke="#3a2410" stroke-width="1.6"/>
-    <text x="60" y="99.6" text-anchor="middle" font-size="10.5" font-weight="800" fill="#3a2410" style="font-family:var(--font-ui, system-ui, sans-serif)">${tag}</text>
+    <rect x="${60 - tagW / 2}" y="88" width="${tagW}" height="16" rx="5" fill="#fffaf0" stroke="#3a2410" stroke-width="1.6"/>
+    <text x="60" y="99.4" text-anchor="middle" font-size="9" font-weight="800" fill="#3a2410" style="font-family:var(--font-ui, system-ui, sans-serif)">${tag}</text>
   </g>
   <rect x="54" y="56" width="12" height="14" rx="4" fill="${SKIN_SHADE}"/>
   ${p.bun ? `<circle cx="60" cy="14" r="10" fill="${p.hair}"/>` : ""}

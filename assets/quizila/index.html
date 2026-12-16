@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REQUIZ · Quizilla</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Hanya latar yang dibuat lebih cerah; kartu, huruf, dan gerakan tetap sama persis dengan berkas asli. */
+    html, body { height: 100%; margin: 0; overflow: hidden; }
+    body {
+      background:
+        radial-gradient(60rem 28rem at 85% -6%, rgba(255, 236, 170, .85), transparent 62%),
+        radial-gradient(46rem 22rem at 8% 6%, rgba(255, 255, 255, .9), transparent 60%),
+        linear-gradient(180deg, #a9dcff 0%, #d8f1ff 42%, #fff4d6 100%);
+      background-attachment: fixed;
+    }
+    .qz-root { background: transparent; }
+  </style>
+  <script src="../js/data.js"></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <div class="min-h-screen text-foreground qz-root">
+    <div id="kartu" class="relative h-[100svh] min-h-[560px] w-full overflow-hidden"></div>
+  </div>
+</body>
+</html>

@@ -155,14 +155,27 @@
   };
   window.PAHAM_APP_RESET_SESSION = confirmReset;
 
+  /* Halaman 3 (game) dan 5 (penutup) memakai tema cerah dan muat dalam satu layar (tanpa scroll). */
+  function syncViewport() {
+    const state = STORAGE.getState();
+    const page = state.currentPage;
+    const bright = page === 3 || page === 5;
+    const fit = (page === 3 && Boolean(state.selectedGame)) || page === 5;
+    document.body.classList.toggle("is-bright", bright);
+    document.body.classList.toggle("is-fit", fit);
+    document.body.classList.toggle("has-hdr", fit && page === 3);
+    document.documentElement.classList.toggle("dark", bright ? false : state.theme !== "light");
+    if (fit) window.scrollTo(0, 0);
+  }
+
   function renderChrome() {
     const state = STORAGE.getState();
     const page = state.currentPage;
 
-    /* Hilangkan seluruh header navigasi pada halaman 1 (registrasi) dan halaman 2 (jelajah fullscreen),
-       dan tampilkan bilah profil ringkas (avatar + nama) pada halaman game, post-test, & penutup. */
+    /* Profil (avatar + nama) tampil di halaman game dan Post-Test. Halaman registrasi, jelajah,
+       dan penutup tidak menampilkannya. */
     if (headerEl) {
-      const showHeader = page >= 3;
+      const showHeader = page === 3 || page === 4;
       headerEl.classList.toggle("hidden", !showHeader);
       if (showHeader && state.user && state.user.nama) {
         if (avatarEl) {
@@ -178,6 +191,7 @@
     if (footerEl) {
       footerEl.classList.toggle("hidden", page !== 5);
     }
+    syncViewport();
   }
 
   function renderCurrentPage() {
@@ -214,10 +228,13 @@
       STORAGE,
       ribbonSvg,
       onSubmit: (user) => {
+        const participantId = window.PAHAM_CLOUD ? window.PAHAM_CLOUD.newId() : null;
         STORAGE.update((s) => {
           s.user = user;
+          s.participantId = participantId;
           s.userDraft = {};
         });
+        if (window.PAHAM_CLOUD) window.PAHAM_CLOUD.saveParticipant(participantId, user);
         navigateTo(2, true, true);
       }
     });
@@ -263,6 +280,16 @@
 
       const mount = mainEl.querySelector("#active-game-mount");
       const onFinish = (gameId, result) => {
+        if (window.PAHAM_LEADERBOARD) {
+          result.leaderboardId = window.PAHAM_LEADERBOARD.add({
+            name: state.user.nama,
+            game: gameId,
+            score: result.score,
+            durationMs: result.durationMs,
+            participantId: state.participantId,
+            jk: state.user.jk
+          });
+        }
         STORAGE.update((s) => {
           s.gameCompleted = true;
           s.gameResults[gameId] = result;
@@ -346,6 +373,7 @@
         STORAGE.update((s) => {
           s.selectedGame = gameId;
         });
+        syncViewport();
         renderPage3();
       });
     });
@@ -414,6 +442,9 @@
         });
       });
       gformCheck.addEventListener("change", () => {
+        if (gformCheck.checked && window.PAHAM_CLOUD) {
+          window.PAHAM_CLOUD.savePosttest(STORAGE.getState().participantId, { gformConfirmed: true });
+        }
         STORAGE.update((s) => {
           s.postTest.gformOpened = gformCheck.checked;
         });
@@ -488,6 +519,14 @@
           });
           const score = withKey.length > 0 ? Math.round((correct / withKey.length) * 100) : null;
 
+          if (window.PAHAM_CLOUD) {
+            window.PAHAM_CLOUD.savePosttest(STORAGE.getState().participantId, {
+              score,
+              correct,
+              total: withKey.length,
+              answers: collected
+            });
+          }
           STORAGE.update((s) => {
             s.postTest.answers = collected;
             s.postTest.submitted = true;
@@ -523,12 +562,6 @@
     mainEl.innerHTML = `
       <section class="page-section page-closing fade">
         <div class="closing-card">
-          <div class="closing-ribbon-wrap">
-            ${ribbonSvg("closing-ribbon")}
-          </div>
-
-          <span class="eyebrow text-brand">Kalimat Penutup PAHAM HIV</span>
-
           <h1 class="font-serif closing-headline">
             Kita semua adalah <span class="text-brand">POPULASI BERISIKO</span>, mari periksakan diri kita di layanan HIV terdekat!
           </h1>
@@ -537,6 +570,9 @@
             <p class="font-serif">"Pengetahuan Adalah Perlindungan, Kepedulian Adalah Kekuatan."</p>
             <p>Cegah HIV/AIDS Dari Sekarang.</p>
             <p class="closing-slogan">BE SMART, DON'T JUDGE!</p>
+            <div class="closing-ribbon-wrap">
+              ${ribbonSvg("closing-ribbon")}
+            </div>
           </div>
 
           <div class="closing-thanks">
@@ -547,10 +583,11 @@
             </p>
           </div>
 
-          <div class="closing-helpline">
-            <span class="eyebrow text-muted-foreground">Butuh informasi layanan tes &amp; konseling HIV?</span>
-            <a href="tel:1500567" class="helpline-link font-serif">Halo Kemenkes 1500-567</a>
-          </div>
+          <ul class="closing-services" aria-label="Layanan HIV">
+            <li>Kemenkes</li>
+            <li>Pemeriksaan rumah sakit/puskes</li>
+            <li>Komisi Penanggulangan AIDS (KPA)</li>
+          </ul>
 
           <div class="closing-actions">
             <button type="button" class="btn-primary" id="p5-restart">Mulai Sesi Baru</button>

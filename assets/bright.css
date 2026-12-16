@@ -1,0 +1,203 @@
+/* PAHAM HIV, lapisan tema cerah. Dimuat paling akhir.
+ * Dipakai di halaman game (3), leaderboard, dan kalimat penutup (5):
+ *  - latar langit cerah + matahari hangat, bukan gelap
+ *  - satu layar penuh, tanpa scroll halaman
+ */
+
+/* ---------- Latar cerah ---------- */
+body.is-bright {
+  background:
+    radial-gradient(54rem 26rem at 88% -8%, rgba(255, 233, 160, .9), transparent 62%),
+    radial-gradient(40rem 18rem at 6% 8%, rgba(255, 255, 255, .95), transparent 60%),
+    radial-gradient(34rem 14rem at 70% 78%, rgba(255, 255, 255, .7), transparent 62%),
+    linear-gradient(180deg, #a6dbff 0%, #d6f0ff 42%, #fff4d8 100%);
+  background-attachment: fixed;
+  color: oklch(0.2 0.025 30);
+}
+body.is-bright #top,
+body.is-bright .app-main { background: transparent; }
+
+/* ---------- Satu layar, tanpa scroll ---------- */
+body.is-fit,
+body.lb-open { overflow: hidden; }
+body.is-fit { height: 100svh; }
+body.is-fit #top { height: 100svh; min-height: 0; display: flex; flex-direction: column; }
+body.is-fit .app-main {
+  flex: 1 1 auto; min-height: 0; width: 100%; max-width: none; margin: 0; padding: 0; overflow: hidden;
+}
+body.is-fit .page-section { height: 100%; gap: 0; }
+body.is-fit #active-game-mount { height: 100%; }
+body.is-fit .game-arena { border: 0; border-radius: 0; }
+
+/* ---------- REQUIZ (Quizilla): bingkai penuh ---------- */
+.quizila-frame { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+
+/* ---------- SHINFACT: ilustrasi muat satu layar ---------- */
+body.is-fit .shinfact-arena {
+  height: 100%; align-items: center; justify-content: flex-start;
+  padding: clamp(.5rem, 1.6vh, 1rem) clamp(.75rem, 2vw, 1.5rem); gap: .5rem;
+}
+body.is-fit .shinfact-arena .arena-header { width: min(100%, 1100px); align-items: center; gap: .5rem 1rem; }
+body.is-fit .shinfact-arena .arena-title { font-size: clamp(1.1rem, 2.2vw, 1.55rem); margin-top: 0; }
+body.is-fit .shinfact-arena .arena-sub { display: none; }
+body.is-fit .shinfact-arena .stat-pill { padding: .3rem .7rem; min-width: 96px; border-width: 1.5px; }
+body.is-fit .shinfact-arena .stat-pill strong { font-size: 1rem; }
+body.is-fit .shinfact-toolbar { width: min(100%, 1100px); min-height: 1.4rem; }
+body.is-fit .shinfact-arena .arena-tip { font-size: .85rem; }
+body.is-fit .shinfact-board {
+  flex: 0 0 auto; width: min(100%, calc((100svh - var(--hud-h, 0px) - 138px) * 16 / 9));
+  border: 3px solid #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(40, 90, 130, .22);
+}
+
+/* ---------- MINDRUSH: kartu muat satu layar ---------- */
+body.is-fit .mindrush-arena {
+  height: 100%; padding: clamp(.6rem, 2vh, 1.25rem) clamp(.75rem, 3vw, 2rem); gap: .6rem;
+  max-width: 980px; margin: 0 auto;
+}
+body.is-fit .mindrush-arena .arena-sub { display: none; }
+body.is-fit .mindrush-arena .arena-title { font-size: clamp(1.1rem, 2.2vw, 1.55rem); margin-top: 0; }
+body.is-fit .mindrush-card {
+  flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: clamp(.8rem, 2.4vh, 1.5rem);
+  gap: clamp(.6rem, 1.8vh, 1.1rem); background: rgba(255, 255, 255, .92);
+}
+
+/* ---------- Kartu hasil: waktu pengerjaan ---------- */
+.gres-time { font: 700 .85rem var(--font-ui); color: #6c5136; letter-spacing: .02em; }
+
+/* ---------- Leaderboard (mengikuti desain referensi) ---------- */
+.lb-page {
+  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; overflow: hidden;
+  padding: clamp(.6rem, 2.4vh, 1.5rem) clamp(.75rem, 3vw, 2rem);
+  background:
+    radial-gradient(48rem 24rem at 100% 0%, rgba(255, 238, 190, .9), transparent 60%),
+    linear-gradient(135deg, #fde3ec 0%, #fdeef3 45%, #fff3d6 100%);
+  animation: lb-fade .35s ease both;
+  --lb-wine: #7a0f3a; --lb-rose: #e11d48; --lb-gold: #b8860b;
+}
+.lb-wrap {
+  width: min(100%, 940px); max-height: 100%; display: flex; flex-direction: column;
+  gap: clamp(.5rem, 1.6vh, .9rem); min-height: 0; animation: lb-rise .5s cubic-bezier(.2, 1.1, .4, 1) both;
+}
+.lb-title {
+  margin: 0 0 .2rem; display: flex; align-items: center; justify-content: center; gap: .6rem;
+  font: 800 clamp(1.3rem, 3.4vh + .6vw, 1.9rem) var(--font-display); letter-spacing: .01em; color: #1b1216;
+}
+.lb-title-icon {
+  width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border-radius: 10px;
+  background: var(--lb-wine); color: #fff; font-size: 1.15rem; box-shadow: 0 4px 10px rgba(122, 15, 58, .35);
+}
+.lb-podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(.5rem, 1.6vw, 1rem); padding-top: .7rem; }
+.lb-champ {
+  position: relative; display: grid; justify-items: center; gap: .15rem;
+  padding: 1.1rem .6rem clamp(.6rem, 1.8vh, 1rem); border-radius: 18px; background: linear-gradient(180deg, #fff, #fbf6f8);
+  box-shadow: 0 6px 0 -2px #ead9df, 0 12px 24px rgba(122, 15, 58, .1);
+}
+.lb-champ-tag {
+  position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: .3rem; padding: .22rem .7rem; border-radius: 999px;
+  font: 700 clamp(.58rem, 1.1vw, .72rem) ui-monospace, "SF Mono", Menlo, Consolas, monospace; letter-spacing: .04em;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .12);
+}
+.lb-g-shinfact .lb-champ-tag { background: #fff0bd; color: #7a5200; }
+.lb-g-requiz .lb-champ-tag { background: var(--lb-wine); color: #fff; }
+.lb-g-mindrush .lb-champ-tag { background: var(--lb-rose); color: #fff; }
+.lb-avatar {
+  display: block; flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; overflow: hidden;
+  background: #fde8d6; border: 2px solid #f5c6d0;
+}
+.lb-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; transform: scale(2.3); transform-origin: 50% 9%; }
+.lb-avatar-lg { width: clamp(3.2rem, 9vh, 4.6rem); height: clamp(3.2rem, 9vh, 4.6rem); border-width: 4px; margin-top: .25rem; }
+.lb-g-shinfact .lb-avatar-lg { border-color: #e6d3b0; background: #f6ead2; }
+.lb-g-requiz .lb-avatar-lg { border-color: #e2bccb; background: #f6e2ea; }
+.lb-g-mindrush .lb-avatar-lg { border-color: #f5b8c6; background: #fde3d0; }
+.lb-avatar-empty { background: #f2ecee; border-style: dashed; }
+.lb-champ-name { font: 700 clamp(.9rem, 1.2vw + .4rem, 1.15rem) var(--font-ui); color: #1b1216; text-align: center; line-height: 1.2; }
+.lb-champ-pts { font: 800 clamp(1.1rem, 1.6vw + .5rem, 1.5rem) ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.lb-g-shinfact .lb-champ-pts { color: #8a5a00; }
+.lb-g-requiz .lb-champ-pts { color: var(--lb-wine); }
+.lb-g-mindrush .lb-champ-pts { color: var(--lb-rose); }
+.lb-muted { color: #a79aa0 !important; font-weight: 600; }
+.lb-time { display: block; font: 600 .7rem var(--font-ui); color: #8a7880; }
+.lb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; min-height: 0; overflow-y: auto; }
+.lb-list-me { overflow: visible; margin-top: .15rem; }
+.lb-row {
+  display: grid; grid-template-columns: 2.1rem 2.5rem 1fr auto; align-items: center; gap: .75rem;
+  padding: .45rem .9rem .45rem .6rem; border-radius: 16px; background: linear-gradient(180deg, #fff, #fbf7f9);
+  box-shadow: 0 4px 0 -1px #ead9df, 0 8px 16px rgba(122, 15, 58, .06);
+}
+.lb-row.is-me { box-shadow: 0 4px 0 -1px #e3b4c4, 0 8px 18px rgba(122, 15, 58, .14); }
+.lb-rank {
+  width: 2rem; height: 2rem; display: grid; place-items: center; border-radius: 9px;
+  background: #f1eef0; color: #3a3036; font: 700 .85rem var(--font-ui); box-shadow: 0 2px 0 #d9d1d5;
+}
+.lb-row.is-me .lb-rank { background: var(--lb-wine); color: #fff; box-shadow: 0 2px 0 #4c0623; }
+.lb-who { display: grid; gap: .12rem; min-width: 0; }
+.lb-who > strong { font: 700 .95rem var(--font-ui); color: #1b1216; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lb-meta { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.lb-pill { font-style: normal; font: 700 .68rem var(--font-ui); padding: .08rem .55rem; border-radius: 999px; }
+.lb-pill.lb-g-shinfact { background: #fff0bd; color: #7a5200; }
+.lb-pill.lb-g-requiz { background: var(--lb-wine); color: #fff; }
+.lb-pill.lb-g-mindrush { background: #ffe0e6; color: #b0123a; }
+.lb-score { display: grid; justify-items: end; gap: .3rem; min-width: 6.5rem; }
+.lb-score b { font: 700 .82rem ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #2a1d24; }
+.lb-bar { width: 100%; height: .42rem; border-radius: 999px; background: #e7e1e4; overflow: hidden; }
+.lb-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #e11d48, #9f1239); }
+.lb-posttest { align-self: center; min-width: 12rem; margin-top: .2rem; flex: none; }
+@keyframes lb-fade { from { opacity: 0; } }
+@keyframes lb-rise { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .lb-page, .lb-wrap { animation: none; } }
+@media (max-width: 640px) {
+  .lb-podium { gap: .4rem; }
+  .lb-champ { padding: 1rem .25rem .6rem; border-radius: 14px; }
+  .lb-champ-tag { font-size: .5rem; padding: .18rem .45rem; }
+  .lb-champ-name { font-size: .78rem; }
+  .lb-champ-pts { font-size: .95rem; }
+  .lb-champ .lb-time { font-size: .58rem; text-align: center; }
+  .lb-row { grid-template-columns: 1.8rem 2.1rem 1fr auto; gap: .5rem; padding: .4rem .6rem .4rem .45rem; }
+  .lb-avatar { width: 2.1rem; height: 2.1rem; }
+  .lb-score { min-width: 4.8rem; }
+}
+
+/* ---------- Kalimat penutup: cerah dan muat satu layar ---------- */
+body.is-fit .page-closing { height: 100%; align-items: center; justify-content: center; padding: clamp(.5rem, 1.6vh, 1.25rem); }
+body.is-fit .closing-card {
+  width: min(100%, 780px); max-height: 100%; overflow: hidden;
+  padding: clamp(.8rem, 2.6vh, 2rem) clamp(1rem, 3vw, 2rem); gap: clamp(.45rem, 1.7vh, 1.1rem);
+  background: rgba(255, 255, 255, .9); border: 3px solid #fff; border-radius: 18px;
+  box-shadow: 0 14px 40px rgba(40, 90, 130, .22);
+}
+body.is-fit .closing-headline { font-size: clamp(1.1rem, 2.6vh + 1vw, 2.2rem); line-height: 1.2; }
+body.is-fit .closing-manifesto { gap: .25rem; font-size: clamp(.88rem, 1.8vh + .2vw, 1.05rem); align-items: center; }
+body.is-fit .closing-slogan { margin-top: .1rem; }
+body.is-fit .closing-ribbon-wrap { display: grid; place-items: center; color: var(--brand); margin-top: clamp(.2rem, 1vh, .6rem); }
+body.is-fit .closing-ribbon { height: clamp(38px, 8vh, 72px); width: auto; aspect-ratio: 64 / 84; }
+body.is-fit .closing-thanks { padding: clamp(.5rem, 1.4vh, 1.1rem) 1.4rem; background: #fff4d6; border-color: #f0d9a0; }
+body.is-fit .thanks-title { font-size: clamp(1.15rem, 2.4vh + .4vw, 1.6rem); }
+body.is-fit .author-credit { margin-top: .3rem; }
+body.is-fit .closing-actions { padding-top: clamp(.4rem, 1.2vh, .75rem); }
+.closing-services {
+  list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem;
+}
+.closing-services li {
+  padding: .4rem .95rem; border-radius: 999px; background: #e7f6ff; color: #12405c;
+  border: 1.5px solid #9fd3f2; font: 700 clamp(.78rem, 1.5vh + .2vw, .95rem) var(--font-ui);
+}
+body.is-fit .app-footer {
+  flex: 0 0 auto; max-width: none; width: 100%; margin: 0; text-align: center;
+  padding: .55rem 1rem; font-size: clamp(.7rem, 1.5vh, .8rem); font-weight: 600; line-height: 1.4;
+  background: rgba(255, 255, 255, .72); color: #3a2a1a; border-top: 1px solid rgba(0, 0, 0, .08);
+}
+body.is-fit .app-footer p { margin: 0; }
+body.is-fit .app-footer .footer-link { font: inherit; font-weight: 800; color: var(--brand-text, #b3261e); }
+
+/* ---------- Profil (avatar + nama) tampil ringkas di halaman game ---------- */
+body.has-hdr { --hud-h: 54px; }
+body.has-hdr .app-header {
+  position: static; flex: 0 0 auto; height: var(--hud-h); padding: 0 clamp(.6rem, 2vw, 1.25rem);
+  display: flex; align-items: center; background: rgba(255, 255, 255, .55);
+  border: 0; border-bottom: 1px solid rgba(0, 0, 0, .06); backdrop-filter: blur(6px);
+}
+body.has-hdr .app-header-inner { padding: 0; min-height: 0; }
+body.has-hdr .user-avatar-circle { width: 38px; height: 38px; }
+body.has-hdr .user-hud-sub { display: none; }
+body.has-hdr .app-header-inner { justify-content: flex-start; max-width: none; width: 100%; }

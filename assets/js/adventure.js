@@ -9,7 +9,7 @@
  *     pop up "Apa sih HIV-AIDS itu?".
  *  3. Papan Pengetahuan 4-7: disalin ke halaman kanan buku. Setelah ke-7, lembar bergeser ke halaman
  *     baru (pencegahan); pengguna menekan apa saja untuk melanjutkan perjalanan.
- *  4. 3 Rumah pemukiman dengan NPC (Nina, Raka, Sari): dialog berupa pop up kecil di atas kepala + kuis 15 detik.
+ *  4. 3 Rumah pemukiman dengan NPC (Nina, Daniel, Oshin): dialog berupa pop up kecil di atas kepala + kuis 15 detik.
  *  5. Gerbang "Ayok cari tahu Pencegahan HIV" (MAU!!! / SKIPLAH) lalu 5 papan ABCDE.
  *  6. Notifikasi selesai -> pertanyaan stigma (YA/TIDAK) -> pop up respons -> video animasi.
  *  7. Ujung perjalanan dengan 3 jalan pilihan game (SHINFACT, REQUIZ, MINDRUSH).
@@ -290,43 +290,43 @@ window.PAHAM_ADVENTURE = (() => {
         id: "br2",
         kind: "bridge",
         g: 0.595,
-        npcId: "raka",
-        npcName: "Raka",
+        npcId: "daniel",
+        npcName: "Daniel",
         houseTheme: "green",
         stageIndex: 1,
         introLines: [
           { speaker: "npc", text: `Halo ${u}` },
-          { speaker: "player", text: "Halo Raka" },
+          { speaker: "player", text: "Halo Daniel" },
           { speaker: "npc", text: "Boleh tanya sesuatu gak?" },
           { speaker: "player", text: "Bolehhhh" },
           { speaker: "npc", text: `Menurut ${u}, HIV juga menular melalui apa?` }
         ],
         winNpcLine: "Keren banget, jawabanmu tepat!",
-        thanksPlayerLine: "Terima kasih Raka!",
+        thanksPlayerLine: "Terima kasih Daniel!",
         loseNpcLine: "Jawabannya hubungan seksual tanpa pengaman kan",
         losePlayerReply: "Iya, sekarang aku ingat!",
-        byePlayerLine: "Bye-bye Raka!"
+        byePlayerLine: "Bye-bye Daniel!"
       },
       {
         id: "br3",
         kind: "bridge",
         g: 0.69,
-        npcId: "sari",
-        npcName: "Sari",
+        npcId: "oshin",
+        npcName: "Oshin",
         houseTheme: "orange",
         stageIndex: 2,
         introLines: [
           { speaker: "npc", text: `Halo ${u}` },
-          { speaker: "player", text: "Halo Sari" },
+          { speaker: "player", text: "Halo Oshin" },
           { speaker: "npc", text: "Boleh tanya sesuatu gak?" },
           { speaker: "player", text: "Bolehhhh" },
           { speaker: "npc", text: `Menurut ${u}, dari ibu kepada bayinya, HIV bisa menular melalui apa?` }
         ],
         winNpcLine: "Wah luar biasa, kamu paham banget!",
-        thanksPlayerLine: "Terima kasih Sari!",
+        thanksPlayerLine: "Terima kasih Oshin!",
         loseNpcLine: "Jawabannya Air Susu Ibu kan",
         losePlayerReply: "Iya!",
-        byePlayerLine: "Bye-bye Sari!"
+        byePlayerLine: "Bye-bye Oshin!"
       },
       /* Gerbang Pencegahan */
       {
@@ -597,20 +597,9 @@ window.PAHAM_ADVENTURE = (() => {
         el.style.left = `${at(g)}px`;
       });
       const houseOffset = narrow ? 190 : Math.max(210, stageW * 0.17);
-      /* HP: karakter berhenti ~0.012 * trackLen sebelum titik rumah (saat dialog dipicu). Jarak itu
-         ikut dihitung supaya NPC tidak keluar layar dan berdiri dekat karakter, seperti di laptop. */
-      const stopDx = 0.012 * trackLen;
-      const houseW = Math.min(390, Math.max(270, stageW * 0.28));
       stage.querySelectorAll("[data-bridge]").forEach((el) => {
         const g = parseFloat(el.dataset.g);
-        let off = houseOffset;
-        if (narrow) {
-          const npcW = (el.querySelector(".wh-npc") || {}).offsetWidth || 114;
-          const room = stageW - 10 - npcW - (charScreenX(g) + charW); /* ruang kanan NPC */
-          const gap = Math.max(12, Math.min(30, room));
-          off = Math.round(charW / 2 + gap + 0.3 * houseW - stopDx);
-        }
-        el.style.left = `${at(g) + off}px`;
+        el.style.left = `${at(g) + houseOffset}px`;
       });
       q('[data-role="prev-gate"]').style.left = `${at(gateG)}px`;
       q('[data-role="fork"]').style.left = `${at(1) + stageW * 0.02}px`;

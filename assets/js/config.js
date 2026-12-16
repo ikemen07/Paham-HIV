@@ -52,5 +52,16 @@ window.PAHAM_CONFIG = {
   /**
    * TIMER GAME TEBAK-TEBAKAN (Halaman 4) dalam detik
    */
-  GUESS_TIMER_SECONDS: 15
+  GUESS_TIMER_SECONDS: 15,
+
+  /**
+   * PENYIMPANAN ONLINE (Supabase). Lihat PANDUAN-ONLINE.md.
+   * Isi `url` dan `anonKey` agar leaderboard dipakai bersama semua pengguna dan
+   * data responden (identitas, skor game, Post-Test) terkumpul untuk peneliti.
+   * Dikosongkan = website tetap jalan, data hanya tersimpan di browser masing-masing.
+   */
+  CLOUD: {
+    url: "https://ffkjimccxnwzhdyxxbzm.supabase.co",
+    anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZma2ppbWNjeG53emhkeXh4YnptIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDIzODMsImV4cCI6MjExMjkxODM4M30.MCXWFWHixqvyRJpsysvySug4ta8826mJ2LRTUIOkvfA"
+  }
 };
