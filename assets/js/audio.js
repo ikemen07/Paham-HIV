@@ -13,7 +13,8 @@ window.PAHAM_AUDIO = (() => {
     journey: "assets/audio/bgm-journey.mp3",
     shinfact: "assets/audio/bgm-shinfact.mp3",
     requiz: "assets/audio/bgm-requiz.mp3",
-    mindrush: "assets/audio/bgm-mindrush.mp3"
+    mindrush: "assets/audio/bgm-mindrush.mp3",
+    closing: "assets/audio/bgm-closing.mp3"
   };
 
   const SFX_SRC = {

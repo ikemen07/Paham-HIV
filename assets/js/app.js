@@ -201,6 +201,7 @@
     if (window.PAHAM_AUDIO) {
       if (page === 2) window.PAHAM_AUDIO.playBgm("journey");
       else if (page === 3 && state.selectedGame) window.PAHAM_AUDIO.playBgm(state.selectedGame);
+      else if (page === 5) window.PAHAM_AUDIO.playBgm("closing");
       else window.PAHAM_AUDIO.stopBgm();
     }
     switch (page) {
