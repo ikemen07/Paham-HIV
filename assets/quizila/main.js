@@ -169,6 +169,7 @@
   function openQuestion(index) {
     closeQuestion();
     const q = QUESTIONS[index]; if (!q) return;
+    try { window.parent.postMessage({ type: 'paham-sfx', name: 'paper' }, '*'); } catch (_) {}
     const done = answers[q.id];
     const opts = Object.entries(q.options).map(([key, text]) => `<button data-answer="${key}" class="${optBase}" style="letter-spacing:.08em;text-transform:none;font-size:.95rem;line-height:1.4"><strong style="margin-right:.6rem">${key}.</strong>${esc(text)}</button>`).join('');
     const wrapEl = document.createElement('div');
@@ -205,6 +206,7 @@
       if (answers[q.id]) return;
       const chosen = button.dataset.answer;
       answers[q.id] = { chosen, correct: chosen === q.answer };
+      try { window.parent.postMessage({ type: 'paham-sfx', name: answers[q.id].correct ? 'correct' : 'wrong' }, '*'); } catch (_) {}
       updateCard(index);
       reveal(chosen, answers[q.id].correct);
     }));

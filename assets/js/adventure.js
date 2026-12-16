@@ -20,6 +20,9 @@ window.PAHAM_ADVENTURE = (() => {
   const esc = (s) =>
     String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const sfx = (name) => {
+    if (window.PAHAM_AUDIO) window.PAHAM_AUDIO.playSfx(name);
+  };
   const normalizeText = (v) =>
     String(v || "")
       .toUpperCase()
@@ -686,6 +689,7 @@ window.PAHAM_ADVENTURE = (() => {
 
     /* Animasi lembar bergeser (dibalik) ke halaman baru. Di layar sempit / reduced motion: geser halus biasa. */
     function flipBook(slotEl, fromMode, toMode, onDone) {
+      sfx("paper");
       const from = bookPages(fromMode);
       const to = bookPages(toMode);
       const finalHtml = renderBookSpreadHtml(toMode);
@@ -764,6 +768,7 @@ window.PAHAM_ADVENTURE = (() => {
 
     /* Kertas/buku mengecil lalu terbang ke buku yang dipegang karakter */
     function shrinkCardToBook(onDone) {
+      sfx("paper");
       const card = overlayRoot.querySelector(".jcard");
       const backdrop = overlayRoot.querySelector(".adv-modal-backdrop");
       const target = charEl.querySelector(".ch-held-book") || charEl;
@@ -796,6 +801,7 @@ window.PAHAM_ADVENTURE = (() => {
 
     /* ---------- 1. Respawn Overlay ---------- */
     function showRespawnIntro() {
+      sfx("respawn");
       openOverlay(`
         <div class="jcard jcard-respawn pop" role="dialog" aria-modal="true" aria-labelledby="respawn-title">
           <h2 id="respawn-title" class="font-serif jcard-title">Selamat datang di perjalanan Pengetahuan</h2>
@@ -869,6 +875,7 @@ window.PAHAM_ADVENTURE = (() => {
       copyBtn.focus();
       copyBtn.addEventListener("click", () => {
         copyBtn.disabled = true;
+        sfx("click");
         copyBoardToBook(board);
       });
     }
@@ -1082,6 +1089,7 @@ window.PAHAM_ADVENTURE = (() => {
         function resolveQuiz(won) {
           if (resolved) return;
           resolved = true;
+          sfx(won ? "correct" : "wrong");
           clearInterval(iv);
           actionsEl.classList.add("hidden");
           slotsEl.innerHTML = `<div class="guess-resolved-answer">${esc(stg.answerDisplay)}</div>`;
@@ -1244,6 +1252,7 @@ window.PAHAM_ADVENTURE = (() => {
       };
 
       const playVideo = () => {
+        if (window.PAHAM_AUDIO) window.PAHAM_AUDIO.pauseForVideo(true);
         /* Video di tengah layar, putar otomatis */
         openOverlay(`
           <div class="jvideo-modal pop" role="dialog" aria-modal="true" aria-label="Video edukasi bukan menular tapi peduli">
@@ -1265,6 +1274,7 @@ window.PAHAM_ADVENTURE = (() => {
 
         const finishVideo = () => {
           videoDone = true;
+          if (window.PAHAM_AUDIO) window.PAHAM_AUDIO.pauseForVideo(false);
           saveJourneyProgress();
           const modal = overlayRoot.querySelector(".jvideo-modal");
           if (modal) modal.classList.add("is-fading-out");

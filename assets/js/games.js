@@ -464,6 +464,7 @@ window.PAHAM_GAMES = (() => {
       if (modalOpen || foundHotspots.has(spot.id) || answeredCount >= TARGET_COUNT) return;
       const q = DATA.SHINFACT_QUESTIONS[answeredCount];
       if (!q) return;
+      if (window.PAHAM_AUDIO) window.PAHAM_AUDIO.playSfx("click");
 
       modalOpen = true;
       const overlay = document.createElement("div");
@@ -502,6 +503,7 @@ window.PAHAM_GAMES = (() => {
         optBtn.addEventListener("click", () => {
           const chosen = optBtn.dataset.val;
           const isCorrect = chosen === q.answer;
+          if (window.PAHAM_AUDIO) window.PAHAM_AUDIO.playSfx(isCorrect ? "correct" : "wrong");
           foundHotspots.add(spot.id);
           btn.classList.add("is-found");
           btn.disabled = true;
@@ -767,6 +769,7 @@ window.PAHAM_GAMES = (() => {
         resolved = true;
         const accepted = q.acceptedAnswers.map(normalizeText);
         const isCorrect = accepted.includes(norm);
+        if (window.PAHAM_AUDIO) window.PAHAM_AUDIO.playSfx(isCorrect ? "correct" : "wrong");
         if (isCorrect) correctCount += 1;
         answers[q.id] = { chosen: rawVal, correct: isCorrect };
 
@@ -825,6 +828,7 @@ window.PAHAM_GAMES = (() => {
     if (notifyCaller && typeof onFinish === "function") {
       onFinish(gameName.toLowerCase(), result);
     }
+    if (window.PAHAM_AUDIO) window.PAHAM_AUDIO.playSfx("score");
 
     /* Pop up hasil (tanpa halaman baru): kalimat evaluasi muncul lebih dulu, lalu skor di bawahnya */
     const old = document.getElementById("game-result-popup");

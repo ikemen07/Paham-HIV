@@ -198,6 +198,11 @@
     const state = STORAGE.getState();
     const page = state.currentPage;
     document.body.dataset.page = String(page);
+    if (window.PAHAM_AUDIO) {
+      if (page === 2) window.PAHAM_AUDIO.playBgm("journey");
+      else if (page === 3 && state.selectedGame) window.PAHAM_AUDIO.playBgm(state.selectedGame);
+      else window.PAHAM_AUDIO.stopBgm();
+    }
     switch (page) {
       case 1:
         renderPage1();
@@ -279,6 +284,7 @@
       `;
 
       const mount = mainEl.querySelector("#active-game-mount");
+      if (window.PAHAM_AUDIO) window.PAHAM_AUDIO.playBgm(chosenGame);
       const onFinish = (gameId, result) => {
         if (window.PAHAM_LEADERBOARD) {
           result.leaderboardId = window.PAHAM_LEADERBOARD.add({
