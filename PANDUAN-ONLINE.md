@@ -16,7 +16,14 @@ Ada dua bagian: (A) database untuk leaderboard bersama dan data responden, (B) h
    }
    ```
    Hanya kunci **anon public** yang boleh dipakai di sini. Jangan pernah menaruh kunci **service_role** di website.
-5. Data responden dilihat di **Table Editor** (tabel `participants`, `scores`, `posttests`) dan bisa diunduh sebagai CSV.
+5. Data responden juga bisa dilihat langsung dari halaman **Admin (`admin.html`)**, lengkap dengan pencarian, filter game, ekspor CSV, dan tombol **Reset Leaderboard Publik** yang mengarsipkan skor dari tampilan user tanpa menghapus data dari database.
+6. **Kode akses Admin default**: `PAHAMHIV2026`. Untuk menggantinya di Supabase, jalankan di SQL Editor:
+   ```sql
+   update admin_config set value = 'KODE_BARU_ANDA' where key = 'admin_passcode';
+   ```
+   Untuk mode lokal/offline, ubah juga `ADMIN.localPasscode` di `assets/js/config.js`.
+
+> **Catatan upgrade database:** Jika sebelumnya kamu sudah menjalankan versi lama `supabase-setup.sql`, cukup buka **Supabase > SQL Editor > New query**, tempel seluruh isi `supabase-setup.sql` terbaru lalu klik **Run**. Script aman dijalankan ulang tanpa menghapus data yang sudah masuk.
 
 Kalau `url` dan `anonKey` dikosongkan, website tetap jalan tetapi data hanya tersimpan di browser masing-masing.
 

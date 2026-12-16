@@ -11,6 +11,7 @@ window.PAHAM_CLOUD = (() => {
   const KEY = String(CFG.anonKey || "");
   const enabled = Boolean(BASE && KEY);
   const QUEUE_KEY = "paham_hiv_outbox_v1";
+  const LOCAL_ADMIN_KEY = "paham_hiv_admin_local_v1";
 
   const headers = (extra = {}) => ({
     apikey: KEY,
@@ -18,6 +19,35 @@ window.PAHAM_CLOUD = (() => {
     "Content-Type": "application/json",
     ...extra
   });
+
+  function readLocalAdmin() {
+    try {
+      const parsed = JSON.parse(window.localStorage.getItem(LOCAL_ADMIN_KEY) || "null");
+      if (parsed && typeof parsed === "object") {
+        return {
+          participants: Array.isArray(parsed.participants) ? parsed.participants : [],
+          posttests: Array.isArray(parsed.posttests) ? parsed.posttests : []
+        };
+      }
+    } catch {
+      /* abaikan */
+    }
+    return { participants: [], posttests: [] };
+  }
+
+  function appendLocalAdmin(bucket, record) {
+    try {
+      const store = readLocalAdmin();
+      const list = store[bucket];
+      if (!Array.isArray(list)) return;
+      if (record.id && list.some((x) => x.id === record.id)) return;
+      list.unshift(record);
+      store[bucket] = list.slice(0, 500);
+      window.localStorage.setItem(LOCAL_ADMIN_KEY, JSON.stringify(store));
+    } catch {
+      /* penyimpanan diblokir */
+    }
+  }
 
   function readQueue() {
     try {
@@ -80,7 +110,7 @@ window.PAHAM_CLOUD = (() => {
   }
 
   function saveParticipant(id, user) {
-    send("participants", {
+    const row = {
       id,
       nama: user.nama,
       jk: user.jk,
@@ -90,7 +120,9 @@ window.PAHAM_CLOUD = (() => {
       tanggal: user.tanggal,
       consent: user.setuju === true,
       consent_at: user.setuju === true ? new Date().toISOString() : null
-    });
+    };
+    appendLocalAdmin("participants", { ...row, created_at: new Date().toISOString() });
+    send("participants", row);
   }
 
   function saveScore(entry) {
@@ -106,22 +138,29 @@ window.PAHAM_CLOUD = (() => {
   }
 
   function savePosttest(participantId, pt) {
-    send("posttests", {
+    const row = {
       participant_id: participantId || null,
       score: pt.score == null ? null : pt.score,
       correct: pt.correct == null ? null : pt.correct,
       total: pt.total == null ? null : pt.total,
       answers: pt.answers || null,
       gform_confirmed: Boolean(pt.gformConfirmed)
-    });
+    };
+    appendLocalAdmin("posttests", { ...row, id: newId(), created_at: new Date().toISOString() });
+    send("posttests", row);
   }
 
-  /* Mengembalikan daftar skor terurut dari server, atau null bila gagal/tidak aktif. */
+  /* Mengembalikan daftar skor aktif (tidak diarsipkan) terurut dari server, atau null bila gagal/tidak aktif. */
   async function fetchScores() {
     if (!enabled) return null;
     try {
-      const url = `${BASE}/rest/v1/scores?select=id,name,jk,game,score,duration_ms&order=score.desc,duration_ms.asc,created_at.asc&limit=100`;
-      const res = await fetch(url, { headers: headers() });
+      let url = `${BASE}/rest/v1/scores?select=id,name,jk,game,score,duration_ms&hidden_from_leaderboard=eq.false&order=score.desc,duration_ms.asc,created_at.asc&limit=100`;
+      let res = await fetch(url, { headers: headers() });
+      /* Fallback sementara jika kolom hidden_from_leaderboard belum dimigrasi di Supabase */
+      if (res.status === 400) {
+        url = `${BASE}/rest/v1/scores?select=id,name,jk,game,score,duration_ms&order=score.desc,duration_ms.asc,created_at.asc&limit=100`;
+        res = await fetch(url, { headers: headers() });
+      }
       if (!res.ok) return null;
       const rows = await res.json();
       return rows.map((r) => ({
@@ -137,10 +176,58 @@ window.PAHAM_CLOUD = (() => {
     }
   }
 
+  async function callAdminRpc(fnName, passcode) {
+    if (!enabled) return { ok: false, reason: "offline" };
+    try {
+      const res = await fetch(`${BASE}/rest/v1/rpc/${fnName}`, {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({ p_passcode: String(passcode || "") })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return { ok: true, data };
+      }
+      let msg = "";
+      try {
+        const err = await res.json();
+        msg = String((err && (err.message || err.hint || err.details)) || "");
+      } catch {
+        /* abaikan */
+      }
+      if (msg.includes("UNAUTHORIZED")) return { ok: false, reason: "unauthorized" };
+      if (res.status === 404 || msg.toLowerCase().includes("could not find the function")) {
+        return { ok: false, reason: "rpc_missing" };
+      }
+      return { ok: false, reason: "error", message: msg || `HTTP ${res.status}` };
+    } catch {
+      return { ok: false, reason: "network" };
+    }
+  }
+
+  function adminFetchDashboard(passcode) {
+    return callAdminRpc("admin_get_dashboard", passcode);
+  }
+
+  function adminResetLeaderboard(passcode) {
+    return callAdminRpc("admin_reset_leaderboard", passcode);
+  }
+
   if (enabled) {
     window.addEventListener("online", flush);
     setTimeout(flush, 1500);
   }
 
-  return { enabled, newId, saveParticipant, saveScore, savePosttest, fetchScores, flush };
+  return {
+    enabled,
+    newId,
+    saveParticipant,
+    saveScore,
+    savePosttest,
+    fetchScores,
+    flush,
+    readLocalAdmin,
+    adminFetchDashboard,
+    adminResetLeaderboard
+  };
 })();

@@ -6,6 +6,7 @@
  */
 window.PAHAM_LEADERBOARD = (() => {
   const KEY = "paham_hiv_leaderboard_v1";
+  const RESET_KEY = "paham_hiv_lb_reset_at_v1";
   
   const esc = (str) =>
     String(str == null ? "" : str)
@@ -15,6 +16,14 @@ window.PAHAM_LEADERBOARD = (() => {
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
 
+  function getResetAt() {
+    try {
+      return Number(window.localStorage.getItem(RESET_KEY) || 0) || 0;
+    } catch {
+      return 0;
+    }
+  }
+
   function load() {
     try {
       const raw = window.localStorage.getItem(KEY);
@@ -23,6 +32,30 @@ window.PAHAM_LEADERBOARD = (() => {
     } catch {
       return [];
     }
+  }
+
+  /* Hanya skor yang masih aktif di leaderboard publik (bukan arsip hasil reset admin) */
+  function loadPublic() {
+    const resetAt = getResetAt();
+    return load().filter((e) => !e.hidden && (!resetAt || (Number(e.at) || 0) > resetAt));
+  }
+
+  /* Soft-reset lokal: sembunyikan dari leaderboard user tanpa menghapus data untuk admin */
+  function softResetLocal() {
+    const now = Date.now();
+    const list = load();
+    let count = 0;
+    const updated = list.map((e) => {
+      if (!e.hidden) count += 1;
+      return { ...e, hidden: true };
+    });
+    save(updated);
+    try {
+      window.localStorage.setItem(RESET_KEY, String(now));
+    } catch {
+      /* abaikan */
+    }
+    return { archivedCount: count, resetAt: new Date(now).toISOString() };
   }
 
   function save(list) {
@@ -45,11 +78,13 @@ window.PAHAM_LEADERBOARD = (() => {
   function add({ name, game, score, durationMs, participantId, jk }) {
     const entry = {
       id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
+      participantId: participantId || null,
       name: String(name || "Peserta").slice(0, 60),
       jk: String(jk || ""),
       game: String(game || ""),
       score: Math.round(Number(score) || 0),
       durationMs: Math.max(0, Math.round(Number(durationMs) || 0)),
+      hidden: false,
       at: Date.now()
     };
     const list = load();
@@ -75,7 +110,7 @@ window.PAHAM_LEADERBOARD = (() => {
     const old = document.getElementById("lb-page");
     if (old) old.remove();
 
-    const local = load();
+    const local = loadPublic();
     let all = sorted(local);
     if (window.PAHAM_CLOUD && window.PAHAM_CLOUD.enabled) {
       const remote = await window.PAHAM_CLOUD.fetchScores();
@@ -154,5 +189,5 @@ window.PAHAM_LEADERBOARD = (() => {
     });
   }
 
-  return { add, show, load, formatDuration };
+  return { add, show, load, loadPublic, softResetLocal, formatDuration };
 })();

@@ -1,4 +1,5 @@
--- PAHAM HIV: tabel database (jalankan sekali di Supabase > SQL Editor > New query > Run)
+-- PAHAM HIV: tabel database & fungsi Admin (jalankan di Supabase > SQL Editor > New query > Run)
+-- Aman dijalankan ulang pada database yang sudah ada (idempotent).
 
 create table if not exists participants (
   id text primary key,
@@ -21,8 +22,13 @@ create table if not exists scores (
   game text,
   score int check (score between 0 and 100),
   duration_ms int check (duration_ms >= 0),
+  hidden_from_leaderboard boolean not null default false,
   created_at timestamptz default now()
 );
+
+-- Migrasi aman jika tabel scores sudah dibuat sebelumnya
+alter table scores
+  add column if not exists hidden_from_leaderboard boolean not null default false;
 
 create table if not exists posttests (
   id bigint generated always as identity primary key,
@@ -35,16 +41,100 @@ create table if not exists posttests (
   created_at timestamptz default now()
 );
 
+-- Konfigurasi internal Admin (terkunci dari publik / anon)
+create table if not exists admin_config (
+  key text primary key,
+  value text not null,
+  updated_at timestamptz default now()
+);
+
+-- Ganti kode akses admin di sini sebelum menjalankan SQL (default: PAHAMHIV2026)
+insert into admin_config (key, value)
+values ('admin_passcode', 'PAHAMHIV2026')
+on conflict (key) do nothing;
+
 alter table participants enable row level security;
 alter table scores enable row level security;
 alter table posttests enable row level security;
+alter table admin_config enable row level security;
 
 -- Pengunjung website hanya boleh MENAMBAH data.
+drop policy if exists "tambah participants" on participants;
 create policy "tambah participants" on participants for insert to anon with check (true);
-create policy "tambah scores"       on scores       for insert to anon with check (true);
-create policy "tambah posttests"    on posttests    for insert to anon with check (true);
 
--- Hanya skor yang boleh DIBACA umum (untuk leaderboard).
--- Identitas lengkap (participants) dan Post-Test tidak bisa dibaca pengunjung;
--- hanya kamu lewat dashboard Supabase.
-create policy "baca scores" on scores for select to anon using (true);
+drop policy if exists "tambah scores" on scores;
+create policy "tambah scores" on scores for insert to anon with check (true);
+
+drop policy if exists "tambah posttests" on posttests;
+create policy "tambah posttests" on posttests for insert to anon with check (true);
+
+-- Publik hanya bisa membaca skor yang TIDAK disembunyikan (hidden_from_leaderboard = false).
+-- Identitas lengkap (participants), Post-Test, dan skor arsip hanya bisa dibaca Admin lewat RPC.
+drop policy if exists "baca scores" on scores;
+create policy "baca scores" on scores
+  for select to anon
+  using (coalesce(hidden_from_leaderboard, false) = false);
+
+-- RPC 1: Ambil seluruh data responden, nilai game (termasuk arsip), dan post-test untuk Admin
+create or replace function admin_get_dashboard(p_passcode text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_expected text;
+begin
+  select value into v_expected from admin_config where key = 'admin_passcode';
+  if v_expected is null or p_passcode is distinct from v_expected then
+    raise exception 'UNAUTHORIZED';
+  end if;
+
+  return jsonb_build_object(
+    'participants', coalesce((
+      select jsonb_agg(row_to_json(p) order by p.created_at desc)
+      from participants p
+    ), '[]'::jsonb),
+    'scores', coalesce((
+      select jsonb_agg(row_to_json(s) order by s.created_at desc)
+      from scores s
+    ), '[]'::jsonb),
+    'posttests', coalesce((
+      select jsonb_agg(row_to_json(pt) order by pt.created_at desc)
+      from posttests pt
+    ), '[]'::jsonb)
+  );
+end;
+$$;
+
+-- RPC 2: Soft-reset leaderboard publik (sembunyikan dari user tanpa menghapus data di database)
+create or replace function admin_reset_leaderboard(p_passcode text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_expected text;
+  v_count int;
+begin
+  select value into v_expected from admin_config where key = 'admin_passcode';
+  if v_expected is null or p_passcode is distinct from v_expected then
+    raise exception 'UNAUTHORIZED';
+  end if;
+
+  update scores
+     set hidden_from_leaderboard = true
+   where coalesce(hidden_from_leaderboard, false) = false;
+
+  get diagnostics v_count = row_count;
+
+  return jsonb_build_object(
+    'archived_count', v_count,
+    'reset_at', now()
+  );
+end;
+$$;
+
+grant execute on function admin_get_dashboard(text) to anon;
+grant execute on function admin_reset_leaderboard(text) to anon;

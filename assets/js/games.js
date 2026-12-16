@@ -368,12 +368,19 @@ window.PAHAM_GAMES = (() => {
         </div>
 
         <div class="shinfact-toolbar">
-          <span class="arena-tip" id="sh-status-msg">Cari pita merah yang tersembunyi di berbagai sudut ruangan.</span>
+          <span class="arena-tip" id="sh-status-msg">Cari pita HIV merah yang tersembunyi di berbagai sudut ruangan.</span>
+          <div class="shinfact-zoom-controls" aria-label="Perbesar ilustrasi">
+            <button type="button" class="sh-zoom-btn" id="sh-zoom-out" aria-label="Perkecil tampilan">−</button>
+            <span class="sh-zoom-label" id="sh-zoom-label">100%</span>
+            <button type="button" class="sh-zoom-btn" id="sh-zoom-in" aria-label="Perbesar tampilan">+</button>
+          </div>
         </div>
 
-        <div class="shinfact-board" id="sh-board">
-          <img src="assets/media/shinfact-clinic.jpg" alt="Ilustrasi ruang klinik anak dengan pita merah tersembunyi" width="1024" height="576" class="shinfact-img">
-          <div class="shinfact-hotspots" id="sh-hotspots"></div>
+        <div class="shinfact-viewport" id="sh-viewport">
+          <div class="shinfact-board" id="sh-board">
+            <img src="assets/media/shinfact-clinic.jpg" alt="Ilustrasi ruang klinik anak dengan pita HIV merah tersembunyi" width="1024" height="576" class="shinfact-img">
+            <div class="shinfact-hotspots" id="sh-hotspots"></div>
+          </div>
         </div>
       </div>
     `;
@@ -382,6 +389,43 @@ window.PAHAM_GAMES = (() => {
     const scoreEl = container.querySelector("#sh-score");
     const msgEl = container.querySelector("#sh-status-msg");
     const hotspotsEl = container.querySelector("#sh-hotspots");
+    const viewportEl = container.querySelector("#sh-viewport");
+    const boardEl = container.querySelector("#sh-board");
+    const zoomInBtn = container.querySelector("#sh-zoom-in");
+    const zoomOutBtn = container.querySelector("#sh-zoom-out");
+    const zoomLabel = container.querySelector("#sh-zoom-label");
+
+    const isMobileScreen = window.innerWidth <= 768;
+    let zoomPct = isMobileScreen ? 185 : 100;
+    function applyZoom(centerScroll = false) {
+      zoomPct = Math.max(100, Math.min(240, zoomPct));
+      if (boardEl) {
+        boardEl.style.setProperty("--sh-zoom", `${zoomPct}%`);
+        boardEl.classList.toggle("is-zoomed", zoomPct > 100);
+      }
+      if (zoomLabel) zoomLabel.textContent = `${zoomPct}%`;
+      if (zoomOutBtn) zoomOutBtn.disabled = zoomPct <= 100;
+      if (zoomInBtn) zoomInBtn.disabled = zoomPct >= 240;
+      if (centerScroll && viewportEl && zoomPct > 100) {
+        requestAnimationFrame(() => {
+          viewportEl.scrollLeft = Math.max(0, (viewportEl.scrollWidth - viewportEl.clientWidth) / 2);
+          viewportEl.scrollTop = Math.max(0, (viewportEl.scrollHeight - viewportEl.clientHeight) / 2);
+        });
+      }
+    }
+    if (zoomInBtn) {
+      zoomInBtn.addEventListener("click", () => {
+        zoomPct += 30;
+        applyZoom(false);
+      });
+    }
+    if (zoomOutBtn) {
+      zoomOutBtn.addEventListener("click", () => {
+        zoomPct -= 30;
+        applyZoom(false);
+      });
+    }
+    applyZoom(true);
 
     DATA.SHINFACT_HOTSPOTS.forEach((spot) => {
       const btn = document.createElement("button");

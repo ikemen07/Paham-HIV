@@ -63,5 +63,14 @@ window.PAHAM_CONFIG = {
   CLOUD: {
     url: "https://ffkjimccxnwzhdyxxbzm.supabase.co",
     anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZma2ppbWNjeG53emhkeXh4YnptIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNDIzODMsImV4cCI6MjExMjkxODM4M30.MCXWFWHixqvyRJpsysvySug4ta8826mJ2LRTUIOkvfA"
+  },
+
+  /**
+   * KODE AKSES ADMIN LOKAL (mode offline / cadangan).
+   * Untuk mode online Supabase, kode akses diverifikasi langsung di tabel `admin_config`
+   * melalui fungsi SQL pada `supabase-setup.sql` (default: PAHAMHIV2026).
+   */
+  ADMIN: {
+    localPasscode: "PAHAMHIV2026"
   }
 };

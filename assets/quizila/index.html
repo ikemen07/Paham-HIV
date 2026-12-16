@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="styles.css">
   <style>
     /* Hanya latar yang dibuat lebih cerah; kartu, huruf, dan gerakan tetap sama persis dengan berkas asli. */
-    html, body { height: 100%; margin: 0; overflow: hidden; }
+    html, body { height: 100%; height: 100dvh; margin: 0; overflow: hidden; }
     body {
       background:
         radial-gradient(60rem 28rem at 85% -6%, rgba(255, 236, 170, .85), transparent 62%),
@@ -16,14 +16,15 @@
         linear-gradient(180deg, #a9dcff 0%, #d8f1ff 42%, #fff4d6 100%);
       background-attachment: fixed;
     }
-    .qz-root { background: transparent; }
+    .qz-root { background: transparent; height: 100%; min-height: 0; }
+    #kartu { position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
   </style>
   <script src="../js/data.js"></script>
   <script src="main.js" defer></script>
 </head>
 <body>
-  <div class="min-h-screen text-foreground qz-root">
-    <div id="kartu" class="relative h-[100svh] min-h-[560px] w-full overflow-hidden"></div>
+  <div class="text-foreground qz-root">
+    <div id="kartu"></div>
   </div>
 </body>
 </html>

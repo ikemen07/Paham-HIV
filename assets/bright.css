@@ -20,8 +20,8 @@ body.is-bright .app-main { background: transparent; }
 /* ---------- Satu layar, tanpa scroll ---------- */
 body.is-fit,
 body.lb-open { overflow: hidden; }
-body.is-fit { height: 100svh; }
-body.is-fit #top { height: 100svh; min-height: 0; display: flex; flex-direction: column; }
+body.is-fit { height: 100svh; height: 100dvh; }
+body.is-fit #top { height: 100svh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; }
 body.is-fit .app-main {
   flex: 1 1 auto; min-height: 0; width: 100%; max-width: none; margin: 0; padding: 0; overflow: hidden;
 }
@@ -42,11 +42,55 @@ body.is-fit .shinfact-arena .arena-title { font-size: clamp(1.1rem, 2.2vw, 1.55r
 body.is-fit .shinfact-arena .arena-sub { display: none; }
 body.is-fit .shinfact-arena .stat-pill { padding: .3rem .7rem; min-width: 96px; border-width: 1.5px; }
 body.is-fit .shinfact-arena .stat-pill strong { font-size: 1rem; }
-body.is-fit .shinfact-toolbar { width: min(100%, 1100px); min-height: 1.4rem; }
+body.is-fit .shinfact-toolbar {
+  width: min(100%, 1100px); min-height: 1.4rem;
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap;
+}
 body.is-fit .shinfact-arena .arena-tip { font-size: .85rem; }
+.shinfact-zoom-controls {
+  display: inline-flex; align-items: center; gap: .35rem;
+  background: rgba(255, 255, 255, .85); border: 1.5px solid rgba(10, 71, 67, .2);
+  border-radius: 999px; padding: .15rem .35rem;
+}
+.sh-zoom-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: 0;
+  background: #0d6f69; color: #fff; font: 800 1.05rem/1 var(--font-ui);
+  display: grid; place-items: center; cursor: pointer;
+}
+.sh-zoom-btn:disabled { opacity: .4; cursor: not-allowed; }
+.sh-zoom-label {
+  min-width: 3.1rem; text-align: center;
+  font: 700 .78rem ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #0d2b29;
+}
+.shinfact-viewport {
+  flex: 1 1 auto; min-height: 0; width: 100%;
+  display: flex; align-items: center; justify-content: center;
+  overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
+}
 body.is-fit .shinfact-board {
-  flex: 0 0 auto; width: min(100%, calc((100svh - var(--hud-h, 0px) - 138px) * 16 / 9));
+  flex: 0 0 auto;
+  width: min(100%, calc((100dvh - var(--hud-h, 0px) - 152px) * 16 / 9));
   border: 3px solid #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(40, 90, 130, .22);
+}
+body.is-fit .shinfact-board.is-zoomed {
+  width: var(--sh-zoom, 185%); max-width: none; margin: auto;
+}
+@media (max-width: 768px) {
+  body.is-fit .shinfact-arena {
+    padding: .5rem .5rem max(.5rem, env(safe-area-inset-bottom)); gap: .45rem;
+  }
+  body.is-fit .shinfact-arena .arena-header { gap: .35rem .6rem; }
+  body.is-fit .shinfact-arena .stat-pill { min-width: 82px; padding: .24rem .55rem; }
+  .shinfact-viewport {
+    align-items: flex-start; justify-content: flex-start;
+    border-radius: 14px; background: rgba(255, 255, 255, .35);
+    padding: 4px;
+  }
+  body.is-fit .shinfact-board {
+    width: var(--sh-zoom, 185%); min-width: 100%; max-width: none;
+  }
+  .sh-zoom-btn { width: 40px; height: 40px; }
+  .shinfact-spot { width: 44px; height: 44px; }
 }
 
 /* ---------- MINDRUSH: kartu muat satu layar ---------- */
@@ -158,12 +202,16 @@ body.is-fit .mindrush-card {
   .lb-score { min-width: 4.8rem; }
 }
 
-/* ---------- Kalimat penutup: cerah dan muat satu layar ---------- */
-body.is-fit .page-closing { height: 100%; align-items: center; justify-content: center; padding: clamp(.5rem, 1.6vh, 1.25rem); }
+/* ---------- Kalimat penutup: cerah, muat satu layar & tetap bisa scroll di layar pendek/HP ---------- */
+body.is-fit .page-closing {
+  height: 100%; align-items: center; justify-content: center;
+  padding: clamp(.5rem, 1.6vh, 1.25rem);
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
 body.is-fit .closing-card {
-  width: min(100%, 780px); max-height: 100%; overflow: hidden;
-  padding: clamp(.8rem, 2.6vh, 2rem) clamp(1rem, 3vw, 2rem); gap: clamp(.45rem, 1.7vh, 1.1rem);
-  background: rgba(255, 255, 255, .9); border: 3px solid #fff; border-radius: 18px;
+  width: min(100%, 780px); max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: clamp(.85rem, 2.2vh, 1.85rem) clamp(1rem, 3vw, 2rem); gap: clamp(.45rem, 1.5vh, 1rem);
+  background: rgba(255, 255, 255, .92); border: 3px solid #fff; border-radius: 18px;
   box-shadow: 0 14px 40px rgba(40, 90, 130, .22);
 }
 body.is-fit .closing-headline { font-size: clamp(1.1rem, 2.6vh + 1vw, 2.2rem); line-height: 1.2; }
@@ -174,7 +222,20 @@ body.is-fit .closing-ribbon { height: clamp(38px, 8vh, 72px); width: auto; aspec
 body.is-fit .closing-thanks { padding: clamp(.5rem, 1.4vh, 1.1rem) 1.4rem; background: #fff4d6; border-color: #f0d9a0; }
 body.is-fit .thanks-title { font-size: clamp(1.15rem, 2.4vh + .4vw, 1.6rem); }
 body.is-fit .author-credit { margin-top: .3rem; }
-body.is-fit .closing-actions { padding-top: clamp(.4rem, 1.2vh, .75rem); }
+body.is-fit .closing-actions {
+  padding-top: clamp(.4rem, 1.2vh, .75rem);
+  padding-bottom: max(.25rem, env(safe-area-inset-bottom));
+  display: flex; justify-content: center; flex: 0 0 auto;
+}
+body.is-fit #p5-restart { min-height: 46px; padding-inline: 1.6rem; }
+@media (max-width: 640px) {
+  body.is-fit .page-closing { align-items: flex-start; padding: .65rem .65rem max(.75rem, env(safe-area-inset-bottom)); }
+  body.is-fit .closing-card { max-height: none; gap: .6rem; padding: 1rem .95rem 1.15rem; }
+  body.is-fit .closing-headline { font-size: clamp(1.1rem, 4.8vw, 1.45rem); }
+  body.is-fit .closing-ribbon { height: 42px; }
+  body.is-fit .closing-actions { width: 100%; }
+  body.is-fit #p5-restart { width: 100%; }
+}
 .closing-services {
   list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem;
 }

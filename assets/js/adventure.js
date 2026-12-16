@@ -538,7 +538,7 @@ window.PAHAM_ADVENTURE = (() => {
       activeTimers = [];
     };
 
-    const CX = () => (narrow ? [0.1, 0.28] : [0.14, 0.34]);
+    const CX = () => (narrow ? [0.08, 0.2] : [0.14, 0.34]);
     const charScreenX = (g) => stageW * (CX()[0] + (CX()[1] - CX()[0]) * g);
 
     /* Peta linear scroll -> g agar perjalanan panjang terasa konsisten */
@@ -596,10 +596,21 @@ window.PAHAM_ADVENTURE = (() => {
         const g = parseFloat(el.dataset.g);
         el.style.left = `${at(g)}px`;
       });
-      const houseOffset = narrow ? 190 : Math.max(210, stageW * 0.17);
       stage.querySelectorAll("[data-bridge]").forEach((el) => {
         const g = parseFloat(el.dataset.g);
-        el.style.left = `${at(g) + houseOffset}px`;
+        const houseW = el.offsetWidth || (narrow ? 230 : 340);
+        const npcEl = el.querySelector(".wh-npc");
+        const npcW = (npcEl && npcEl.offsetWidth) || charW || 80;
+        const npcLeftRatio = narrow ? 0.14 : 0.2;
+        const playerCenter = charScreenX(g) + charW * 0.5;
+        const desiredGap = narrow
+          ? Math.max(charW * 1.25, Math.min(stageW * 0.42, 155))
+          : Math.max(charW * 1.6, Math.min(stageW * 0.22, 240));
+        const maxNpcCenter = Math.max(playerCenter + charW * 1.05, stageW - npcW * 0.5 - 18);
+        const targetNpcCenter = Math.min(maxNpcCenter, playerCenter + desiredGap);
+        const gapFromPlayer = targetNpcCenter - playerCenter;
+        const houseCenterOffset = gapFromPlayer + (0.5 - npcLeftRatio) * houseW - npcW * 0.5;
+        el.style.left = `${at(g) + houseCenterOffset}px`;
       });
       q('[data-role="prev-gate"]').style.left = `${at(gateG)}px`;
       q('[data-role="fork"]').style.left = `${at(1) + stageW * 0.02}px`;
@@ -1212,14 +1223,14 @@ window.PAHAM_ADVENTURE = (() => {
         STORAGE.update((s) => {
           s.stigmaChoice = choice;
         });
-        const feedbackText =
-          choice === "ya"
-            ? "Kamu benar! Maka tonton video ini."
-            : "KAMU SEPERTINYA HARUS MENONTON VIDEO INI.";
+        const isEmpathetic = choice === "tidak";
+        const feedbackText = isEmpathetic
+          ? "Kamu benar! Maka tonton video ini."
+          : "KAMU SEPERTINYA HARUS MENONTON VIDEO INI.";
 
         /* Respons jawaban tampil sebagai pop up tersendiri, baru setelah itu video diputar */
         openOverlay(`
-          <div class="jcard jcard-special jcard-mini pop ${choice === "ya" ? "is-warm" : "is-alert"}" role="dialog" aria-modal="true" aria-label="${esc(feedbackText)}">
+          <div class="jcard jcard-special jcard-mini pop ${isEmpathetic ? "is-warm" : "is-alert"}" role="dialog" aria-modal="true" aria-label="${esc(feedbackText)}">
             <h2 class="font-serif jcard-title">${esc(feedbackText)}</h2>
           </div>
         `);
@@ -1412,16 +1423,38 @@ window.PAHAM_ADVENTURE = (() => {
       });
     });
 
+    function snapToEvent(g) {
+      gCur = g;
+      gTarget = g;
+      facing = 1;
+      move = 0;
+      const camera = gCur * trackLen;
+      const cx = charScreenX(gCur);
+      lastX = camera + cx;
+      layers.forEach(({ el, f }) => (el.style.transform = `translate3d(${(-camera * f).toFixed(2)}px,0,0)`));
+      charEl.style.transform = `translate3d(${cx.toFixed(2)}px,0,0)`;
+      charEl.style.setProperty("--swing", "0");
+      charEl.style.setProperty("--bob", "0");
+      flipEl.style.transform = "scaleX(1)";
+      const targetS = startY + gToS(g);
+      if (Math.abs(window.scrollY - targetS) > 4) {
+        window.scrollTo({ top: targetS, behavior: "auto" });
+      }
+    }
+
     /* ---------- Loop Animasi & Checkpoint ---------- */
     function checkTriggers(g) {
       if (modalActive) return;
       for (const ev of events) {
         if (triggeredIds.has(ev.id)) continue;
-        if (Math.abs(g - ev.g) <= 0.012 && g >= ev.g - 0.012) {
+        const margin = ev.kind === "bridge" ? 0.006 : 0.012;
+        if (Math.abs(g - ev.g) <= margin && g >= ev.g - margin) {
           triggeredIds.add(ev.id);
           if (ev.kind === "board") showBoardModal(ev);
-          else if (ev.kind === "bridge") showBridgeSequence(ev);
-          else if (ev.kind === "preventionGate") showPreventionGate();
+          else if (ev.kind === "bridge") {
+            snapToEvent(ev.g);
+            showBridgeSequence(ev);
+          } else if (ev.kind === "preventionGate") showPreventionGate();
           return;
         }
       }
