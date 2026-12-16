@@ -176,13 +176,27 @@ window.PAHAM_CLOUD = (() => {
     }
   }
 
-  async function callAdminRpc(fnName, passcode) {
+  function deleteLocalAdminRecord(kind, id) {
+    if (!id) return;
+    try {
+      const store = readLocalAdmin();
+      if (kind === "participant") {
+        store.participants = store.participants.filter((p) => p && p.id !== id);
+        store.posttests = store.posttests.filter((pt) => pt && pt.participant_id !== id);
+      }
+      window.localStorage.setItem(LOCAL_ADMIN_KEY, JSON.stringify(store));
+    } catch {
+      /* penyimpanan diblokir */
+    }
+  }
+
+  async function callAdminRpc(fnName, payload) {
     if (!enabled) return { ok: false, reason: "offline" };
     try {
       const res = await fetch(`${BASE}/rest/v1/rpc/${fnName}`, {
         method: "POST",
         headers: headers(),
-        body: JSON.stringify({ p_passcode: String(passcode || "") })
+        body: JSON.stringify(payload)
       });
       if (res.ok) {
         const data = await res.json();
@@ -206,11 +220,19 @@ window.PAHAM_CLOUD = (() => {
   }
 
   function adminFetchDashboard(passcode) {
-    return callAdminRpc("admin_get_dashboard", passcode);
+    return callAdminRpc("admin_get_dashboard", { p_passcode: String(passcode || "") });
   }
 
   function adminResetLeaderboard(passcode) {
-    return callAdminRpc("admin_reset_leaderboard", passcode);
+    return callAdminRpc("admin_reset_leaderboard", { p_passcode: String(passcode || "") });
+  }
+
+  function adminDeleteRecord(passcode, kind, id) {
+    return callAdminRpc("admin_delete_record", {
+      p_passcode: String(passcode || ""),
+      p_kind: String(kind || ""),
+      p_id: String(id || "")
+    });
   }
 
   if (enabled) {
@@ -227,7 +249,9 @@ window.PAHAM_CLOUD = (() => {
     fetchScores,
     flush,
     readLocalAdmin,
+    deleteLocalAdminRecord,
     adminFetchDashboard,
-    adminResetLeaderboard
+    adminResetLeaderboard,
+    adminDeleteRecord
   };
 })();

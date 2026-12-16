@@ -154,3 +154,52 @@ $$;
 
 grant execute on function admin_get_dashboard(text) to anon;
 grant execute on function admin_reset_leaderboard(text) to anon;
+
+-- RPC 3: Hapus permanen 1 data responden (beserta skor & posttest terkait) atau 1 baris skor oleh Admin
+create or replace function admin_delete_record(p_passcode text, p_kind text, p_id text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_expected text;
+  v_del_participants int := 0;
+  v_del_scores int := 0;
+  v_del_posttests int := 0;
+begin
+  select value into v_expected from admin_config where key = 'admin_passcode';
+  if v_expected is null or p_passcode is distinct from v_expected then
+    raise exception 'UNAUTHORIZED';
+  end if;
+
+  if p_id is null or length(trim(p_id)) = 0 then
+    raise exception 'INVALID_ID';
+  end if;
+
+  if p_kind = 'participant' then
+    delete from posttests where participant_id = p_id;
+    get diagnostics v_del_posttests = row_count;
+
+    delete from scores where participant_id = p_id;
+    get diagnostics v_del_scores = row_count;
+
+    delete from participants where id = p_id;
+    get diagnostics v_del_participants = row_count;
+  elsif p_kind = 'score' then
+    delete from scores where id = p_id;
+    get diagnostics v_del_scores = row_count;
+  else
+    raise exception 'INVALID_KIND';
+  end if;
+
+  return jsonb_build_object(
+    'deleted_participants', v_del_participants,
+    'deleted_scores', v_del_scores,
+    'deleted_posttests', v_del_posttests
+  );
+end;
+$$;
+
+revoke execute on function admin_delete_record(text, text, text) from public, authenticated;
+grant execute on function admin_delete_record(text, text, text) to anon;

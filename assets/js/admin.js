@@ -35,7 +35,8 @@
     refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.3L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.3L3 16"/><path d="M3 21v-5h5"/></svg>',
     download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
     logout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
-    archive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>'
+    archive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>'
   };
 
   const state = {
@@ -199,6 +200,10 @@
       const p = s.participant_id ? pMap.get(s.participant_id) : null;
       if (p) matchedPIds.add(p.id);
       rows.push({
+        participantId: p ? p.id : null,
+        scoreId: s.id || null,
+        deleteKind: p ? "participant" : "score",
+        deleteId: p ? p.id : s.id,
         nama: (p && p.nama) || s.name || "Peserta",
         jk: (p && p.jk) || s.jk || "-",
         umur: (p && p.umur) || "-",
@@ -217,6 +222,10 @@
     state.participants.forEach((p) => {
       if (p && p.id && !matchedPIds.has(p.id)) {
         rows.push({
+          participantId: p.id,
+          scoreId: null,
+          deleteKind: "participant",
+          deleteId: p.id,
           nama: p.nama || "Peserta",
           jk: p.jk || "-",
           umur: p.umur || "-",
@@ -368,6 +377,94 @@
     });
   }
 
+  /* ---------- Modal Konfirmasi Hapus Permanen 1 Data ---------- */
+  function openDeleteModal({ kind, id, label }) {
+    if (!kind || !id) return;
+    const isParticipant = kind === "participant";
+    const desc = isParticipant
+      ? `Anda akan menghapus permanen data responden <strong>${esc(label)}</strong> beserta seluruh nilai game dan catatan Post-Test miliknya.`
+      : `Anda akan menghapus permanen data nilai game milik <strong>${esc(label)}</strong>.`;
+
+    modalRoot.innerHTML = `
+      <div class="adm-modal-backdrop" id="adm-del-bd" role="dialog" aria-modal="true" aria-labelledby="adm-del-title">
+        <div class="adm-modal">
+          <h3 id="adm-del-title">Hapus Data Permanen?</h3>
+          <p>${desc}</p>
+          <div class="adm-modal-warn">
+            Tindakan ini tidak dapat dibatalkan. Data akan terhapus dari database dan tampilan Admin.
+          </div>
+          <div class="adm-modal-actions">
+            <button type="button" class="adm-btn adm-btn-outline" id="adm-del-cancel">Batal</button>
+            <button type="button" class="adm-btn adm-btn-danger" id="adm-del-confirm">${icons.trash}<span>Ya, Hapus</span></button>
+          </div>
+        </div>
+      </div>`;
+
+    const close = () => {
+      modalRoot.innerHTML = "";
+      window.removeEventListener("keydown", onKey);
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") close();
+    };
+    window.addEventListener("keydown", onKey);
+    modalRoot.querySelector("#adm-del-bd").addEventListener("click", (e) => {
+      if (e.target.id === "adm-del-bd") close();
+    });
+    modalRoot.querySelector("#adm-del-cancel").addEventListener("click", close);
+
+    const confirmBtn = modalRoot.querySelector("#adm-del-confirm");
+    confirmBtn.focus();
+    confirmBtn.addEventListener("click", async () => {
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "Menghapus...";
+
+      if (CLOUD && typeof CLOUD.deleteLocalAdminRecord === "function" && isParticipant) {
+        CLOUD.deleteLocalAdminRecord("participant", id);
+      }
+      if (LB && typeof LB.deleteLocalEntry === "function") {
+        LB.deleteLocalEntry(isParticipant ? { participantId: id } : { scoreId: id });
+      }
+
+      if (state.sourceMode === "supabase" && CLOUD && typeof CLOUD.adminDeleteRecord === "function") {
+        const res = await CLOUD.adminDeleteRecord(state.passcode, kind, id);
+        if (res.ok) {
+          state.notice = {
+            kind: "ok",
+            title: "Data berhasil dihapus",
+            body: `Data ${label} telah dihapus permanen dari database.`
+          };
+          close();
+          await authenticateAndLoad(state.passcode, { silent: true });
+          renderDashboard();
+          announce(`Data ${label} berhasil dihapus.`);
+          return;
+        }
+        state.notice = {
+          kind: "warn",
+          title: "Gagal menghapus data di Supabase",
+          body: res.message || "Pastikan koneksi internet aktif dan fungsi admin_delete_record sudah terpasang."
+        };
+        close();
+        renderDashboard();
+        return;
+      }
+
+      const local = readLocalDataset();
+      state.participants = local.participants;
+      state.scores = local.scores;
+      state.posttests = local.posttests;
+      state.notice = {
+        kind: "ok",
+        title: "Data lokal berhasil dihapus",
+        body: `Data ${label} telah dihapus dari penyimpanan perangkat ini.`
+      };
+      close();
+      renderDashboard();
+      announce(`Data ${label} berhasil dihapus.`);
+    });
+  }
+
   /* ---------- Render Halaman Login ---------- */
   function renderLogin(errorMsg = "") {
     root.innerHTML = `
@@ -481,6 +578,7 @@
                 <th>Durasi</th>
                 <th>Status Leaderboard</th>
                 <th>Waktu</th>
+                <th class="adm-col-action">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -503,6 +601,9 @@
                       : '<span class="adm-badge adm-badge-active">Aktif di Leaderboard</span>'
                   }</td>
                   <td>${esc(formatDate(r.created_at))}</td>
+                  <td class="adm-col-action">
+                    <button type="button" class="adm-icon-btn adm-icon-btn-danger" data-del-kind="${esc(r.deleteKind)}" data-del-id="${esc(r.deleteId)}" data-del-label="${esc(r.nama)}" aria-label="Hapus data ${esc(r.nama)}" title="Hapus permanen">${icons.trash}</button>
+                  </td>
                 </tr>`
                 )
                 .join("")}
@@ -542,6 +643,7 @@
                 <th>Waktu Main</th>
                 <th>Status Leaderboard</th>
                 <th>Tanggal</th>
+                <th class="adm-col-action">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -561,6 +663,9 @@
                       : '<span class="adm-badge adm-badge-active">Aktif di Leaderboard</span>'
                   }</td>
                   <td>${esc(formatDate(s.created_at))}</td>
+                  <td class="adm-col-action">
+                    <button type="button" class="adm-icon-btn adm-icon-btn-danger" data-del-kind="score" data-del-id="${esc(s.id)}" data-del-label="${esc(s.name)}" aria-label="Hapus nilai ${esc(s.name)}" title="Hapus nilai permanen">${icons.trash}</button>
+                  </td>
                 </tr>`
                 )
                 .join("")}
@@ -592,6 +697,7 @@
               <th>Domisili</th>
               <th>Tanggal Isi</th>
               <th>Persetujuan</th>
+              <th class="adm-col-action">Aksi</th>
             </tr>
           </thead>
           <tbody>
@@ -611,6 +717,9 @@
                     ? '<span class="adm-badge adm-badge-active">Setuju</span>'
                     : '<span class="adm-badge adm-badge-none">Tidak tercatat</span>'
                 }</td>
+                <td class="adm-col-action">
+                  <button type="button" class="adm-icon-btn adm-icon-btn-danger" data-del-kind="participant" data-del-id="${esc(p.id)}" data-del-label="${esc(p.nama)}" aria-label="Hapus responden ${esc(p.nama)}" title="Hapus responden permanen">${icons.trash}</button>
+                </td>
               </tr>`
               )
               .join("")}
@@ -788,6 +897,16 @@
     if (resetLbBtn) {
       resetLbBtn.addEventListener("click", openResetModal);
     }
+
+    tableSlot.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-del-id]");
+      if (!btn) return;
+      openDeleteModal({
+        kind: btn.dataset.delKind,
+        id: btn.dataset.delId,
+        label: btn.dataset.delLabel || "Responden"
+      });
+    });
   }
 
   /* ---------- Init ---------- */

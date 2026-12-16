@@ -189,5 +189,18 @@ window.PAHAM_LEADERBOARD = (() => {
     });
   }
 
-  return { add, show, load, loadPublic, softResetLocal, formatDuration };
+  /* Hapus permanen skor lokal berdasarkan id skor atau participantId (dipakai oleh Admin) */
+  function deleteLocalEntry({ scoreId = null, participantId = null } = {}) {
+    const list = load();
+    const filtered = list.filter((e) => {
+      if (!e) return false;
+      if (scoreId && e.id === scoreId) return false;
+      if (participantId && e.participantId === participantId) return false;
+      return true;
+    });
+    save(filtered);
+    return list.length - filtered.length;
+  }
+
+  return { add, show, load, loadPublic, softResetLocal, deleteLocalEntry, formatDuration };
 })();
