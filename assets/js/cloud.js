@@ -68,7 +68,7 @@ window.PAHAM_CLOUD = (() => {
   async function post(table, row) {
     const res = await fetch(`${BASE}/rest/v1/${table}`, {
       method: "POST",
-      headers: headers({ Prefer: "return=minimal,resolution=ignore-duplicates" }),
+      headers: headers({ Prefer: "return=minimal" }),
       body: JSON.stringify(row)
     });
     /* 409 = baris sama sudah ada: anggap berhasil */

@@ -58,6 +58,22 @@ alter table scores enable row level security;
 alter table posttests enable row level security;
 alter table admin_config enable row level security;
 
+-- Hak akses minimum tabel untuk pengunjung (anon) via Supabase Data API
+grant usage on schema public to anon;
+revoke all on table participants from anon, authenticated;
+revoke all on table scores from anon, authenticated;
+revoke all on table posttests from anon, authenticated;
+revoke all on table admin_config from anon, authenticated;
+grant insert on table participants to anon;
+grant select, insert on table scores to anon;
+grant insert on table posttests to anon;
+grant usage on all sequences in schema public to anon;
+
+-- Indeks parsial untuk query leaderboard publik (hanya skor aktif)
+create index if not exists scores_active_leaderboard_idx
+  on scores (score desc, duration_ms asc, created_at asc)
+  where hidden_from_leaderboard = false;
+
 -- Pengunjung website hanya boleh MENAMBAH data.
 drop policy if exists "tambah participants" on participants;
 create policy "tambah participants" on participants for insert to anon with check (true);
