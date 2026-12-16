@@ -87,7 +87,9 @@ window.PAHAM_CLOUD = (() => {
       umur: user.umur,
       status: user.status,
       domisili: user.domisili,
-      tanggal: user.tanggal
+      tanggal: user.tanggal,
+      consent: user.setuju === true,
+      consent_at: user.setuju === true ? new Date().toISOString() : null
     });
   }
 

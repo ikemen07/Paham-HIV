@@ -101,6 +101,14 @@ window.PAHAM_JOURNEY_PAGES = (() => {
                 </div>
               </div>
 
+              <div class="rf rf-consent">
+                <label class="rf-check" for="id-setuju">
+                  <input id="id-setuju" name="setuju" type="checkbox" required aria-describedby="err-setuju" ${saved.setuju ? "checked" : ""} />
+                  <span>Saya setuju data yang saya isi dipakai untuk kegiatan edukasi dan penelitian PAHAM HIV.</span>
+                </label>
+                <p class="rf-err" id="err-setuju" role="alert"></p>
+              </div>
+
               <button type="submit" class="reg-btn">MARI JELAJAHI</button>
             </form>
           </div>
@@ -117,9 +125,10 @@ window.PAHAM_JOURNEY_PAGES = (() => {
       },
       status: (v) => (!v ? "Pilih status kamu saat ini." : ""),
       domisili: (v) => (!v || v.length < 2 ? "Domisili wajib diisi." : ""),
-      tanggal: (v) => (!v || Number.isNaN(Date.parse(v)) ? "Tanggal pengisian belum valid." : "")
+      tanggal: (v) => (!v || Number.isNaN(Date.parse(v)) ? "Tanggal pengisian belum valid." : ""),
+      setuju: (v) => (v ? "" : "Centang kotak ini untuk melanjutkan.")
     };
-    const read = (f) => (f === "jk" ? (form.querySelector('input[name="jk"]:checked') || { value: "" }).value : form[f].value.trim());
+    const read = (f) => (f === "setuju" ? form.setuju.checked : f === "jk" ? (form.querySelector('input[name="jk"]:checked') || { value: "" }).value : form[f].value.trim());
     const fieldEls = (f) => (f === "jk" ? [...form.querySelectorAll('input[name="jk"]')] : [form[f]]);
 
     function validate(f) {
@@ -142,7 +151,8 @@ window.PAHAM_JOURNEY_PAGES = (() => {
           umur: form.umur.value.trim(),
           status: form.status.value,
           domisili: form.domisili.value.trim(),
-          tanggal: form.tanggal.value
+          tanggal: form.tanggal.value,
+          setuju: form.setuju.checked
         };
       });
 
@@ -177,7 +187,8 @@ window.PAHAM_JOURNEY_PAGES = (() => {
         umur: String(Number(read("umur"))),
         status: read("status"),
         domisili: read("domisili"),
-        tanggal: read("tanggal")
+        tanggal: read("tanggal"),
+        setuju: true
       });
     });
   }

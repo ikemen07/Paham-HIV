@@ -495,7 +495,7 @@ window.PAHAM_DATA = {
       prompt:
         "Aku adalah obat yang dikonsumsi secara rutin oleh Orang dengan HIV (ODHIV) untuk menekan jumlah virus agar tetap rendah dan menjaga daya tahan tubuh. Huruf depanku A, tengahku R, dan huruf ketigaku V. Siapakah aku?",
       hint: "3 huruf (A _ V)",
-      placeholder: "Ketik jawabanmu (contoh: ARV)",
+      placeholder: "Ketik jawabanmu...",
       answer: "ARV",
       acceptedAnswers: ["ARV", "ANTIRETROVIRAL"],
       explanation:

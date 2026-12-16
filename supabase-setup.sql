@@ -8,6 +8,8 @@ create table if not exists participants (
   status text,
   domisili text,
   tanggal text,
+  consent boolean,
+  consent_at timestamptz,
   created_at timestamptz default now()
 );
 
