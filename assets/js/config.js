@@ -18,8 +18,8 @@ window.PAHAM_CONFIG = {
    * misalnya: "assets/media/video-animasi-odhiv.mp4"
    */
   VIDEO: {
-    src: "assets/media/video-animasi-odhiv.mp4",
-    poster: "assets/media/video-poster.jpg",
+    src: "assets/media/video-animasi-odhiv.mp4?v=2",
+    poster: "assets/media/video-poster.jpg?v=2",
     // Jika file video lokal belum tersedia atau gagal dimuat,
     // tampilkan pemutar storyboard interaktif agar alur tetap bisa diuji.
     useStoryboardFallback: true,
