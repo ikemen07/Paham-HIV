@@ -41,8 +41,8 @@ p { text-wrap: pretty; }
 
 /* ---------- HUD dunia petualangan: target sentuh >= 44px ---------- */
 .adv-book-pill {
-  min-height: 28px; display: inline-flex; align-items: center;
-  padding: 4px 6px; margin: -4px -6px; font-size: .8rem;
+  min-height: 44px; display: inline-flex; align-items: center;
+  padding: 8px 10px; margin: -8px -10px; font-size: .8rem;
   text-underline-offset: 3px; border-radius: 6px;
 }
 .adv-book-pill:hover { color: var(--j-900, #0a4743); background: color-mix(in oklab, var(--j-200, #bfe6e1) 55%, transparent); }

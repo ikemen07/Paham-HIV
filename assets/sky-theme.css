@@ -1,0 +1,590 @@
+/* PAHAM HIV · Sky-Mist Blue Theme Layer
+ * Design Read: Reading this as: interactive HIV/AIDS educational & anti-stigma web app for Indonesian youth and young adults, in a Sky-Mist editorial light language, dial ENERGY 2 / RHYTHM 2 / MOTION 2.
+ *
+ * R-31 Written Decision Log (1-line reasons):
+ * - Color (#F0F5F7, #B8D0DE, #7394AC, #354B60, #101820 + #C92A2A ribbon): calm, approachable daylight blues reduce health-topic anxiety while keeping #C92A2A reserved exclusively for the HIV awareness ribbon symbol.
+ * - Typography (Helvetica Neue / Bricolage Grotesque): clean humanist-geometric sans-serif maximizes legibility across form labels, medical explanations, and mobile quiz cards.
+ * - Layout & Spacing: single focal card per step with 8px-multiples rhythm keeps attention on one learning or assessment task at a time.
+ * - Border-Radius Hierarchy (R-11): 20px on primary container cards, 12px on action buttons, 10px on form inputs/tiles, and 999px reserved solely for compact status chips.
+ * - Elevation & Blur (R-10, R-12): solid high-opacity white cards use soft slate shadows for container separation; backdrop-filter blur is capped strictly to modal dismissal scrims and the sticky header.
+ * - Illustrations & Icons (R-04, R-22): custom HIV ribbon SVG, character illustrations, and clinic hidden-ribbon scene tie directly to the HIV/AIDS curriculum.
+ *
+ * PENTING: Seluruh aturan di berkas ini dikecualikan dari Halaman 2 (Perjalanan 2D: body[data-page="2"])
+ * sehingga dunia game 2D tetap 100% utuh seperti semula.
+ */
+
+:root {
+  --sky-950: #101820;
+  --sky-800: #233446;
+  --sky-700: #354B60;
+  --sky-600: #4B6882;
+  --sky-500: #7394AC;
+  --sky-300: #9BB7CA;
+  --sky-200: #B8D0DE;
+  --sky-100: #DCEAF2;
+  --sky-50:  #F0F5F7;
+  --sky-white: #FFFFFF;
+  --hiv-red: #C92A2A;
+  --hiv-red-soft: rgba(201, 42, 42, 0.11);
+  --font-helvetica: "Helvetica Neue", "Bricolage Grotesque", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* =========================================================
+   TOKEN & LATAR GLOBAL UNTUK SEMUA HALAMAN SELAIN PAGE 2 (2D)
+   ========================================================= */
+body:not([data-page="2"]) {
+  --paper: var(--sky-50);
+  --ink: var(--sky-950);
+  --background: var(--sky-50);
+  --foreground: var(--sky-950);
+  --card: rgba(255, 255, 255, 0.86);
+  --card-foreground: var(--sky-950);
+  --secondary: #E4EEF4;
+  --muted: #E4EEF4;
+  --accent: #D7E6F0;
+  --muted-foreground: #354B60;
+  --border: rgba(115, 148, 172, 0.34);
+  --input: #7394AC;
+  --brand: var(--hiv-red);
+  --brand-strong: var(--sky-700);
+  --brand-text: var(--sky-700);
+  --brand-soft: rgba(115, 148, 172, 0.16);
+  --focus-ring: var(--sky-700);
+  --sun: var(--sky-200);
+  --line: rgba(53, 75, 96, 0.28);
+  --shadow-hard: 0 18px 44px -16px rgba(53, 75, 96, 0.24);
+  --font-ui: var(--font-helvetica);
+  --font-display: var(--font-helvetica);
+
+  font-family: var(--font-helvetica);
+  color: var(--sky-950);
+  background:
+    radial-gradient(62rem 36rem at 10% 14%, rgba(255, 255, 255, 0.96) 0%, rgba(240, 245, 247, 0) 62%),
+    radial-gradient(56rem 34rem at 90% 6%, rgba(115, 148, 172, 0.38) 0%, rgba(184, 208, 222, 0) 64%),
+    radial-gradient(50rem 30rem at 76% 90%, rgba(184, 208, 222, 0.72) 0%, transparent 66%),
+    linear-gradient(155deg, #F0F5F7 0%, #DFECF3 48%, #B8D0DE 100%) !important;
+  background-attachment: fixed !important;
+}
+
+body:not([data-page="2"]) #top,
+body:not([data-page="2"]) .app-main {
+  background: transparent !important;
+  color: var(--sky-950);
+}
+
+body:not([data-page="2"]) ::selection {
+  background: var(--sky-200);
+  color: var(--sky-950);
+}
+
+body:not([data-page="2"]) h1,
+body:not([data-page="2"]) h2,
+body:not([data-page="2"]) h3,
+body:not([data-page="2"]) h4,
+body:not([data-page="2"]) .font-serif,
+body:not([data-page="2"]) .page-title {
+  font-family: var(--font-helvetica);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--sky-950);
+}
+
+/* Pita HIV dan penekanan risiko tetap merah simbolis */
+body:not([data-page="2"]) .closing-headline .text-brand,
+body:not([data-page="2"]) .mini-ribbon,
+body:not([data-page="2"]) .closing-ribbon-wrap,
+body:not([data-page="2"]) .reg-ribbon {
+  color: var(--hiv-red);
+  --brand: var(--hiv-red);
+}
+
+/* Layer transisi antarhalaman mengikuti gradien poster referensi */
+.swipe-layer {
+  background:
+    radial-gradient(120% 90% at 18% 78%, #F0F5F7 0%, #B8D0DE 24%, #7394AC 54%, #354B60 82%, #101820 100%) !important;
+}
+.swipe-gold {
+  background: #F0F5F7 !important;
+}
+
+/* =========================================================
+   HALAMAN 1: REGISTRASI
+   ========================================================= */
+body:not([data-page="2"]) .reg {
+  --j-900: #101820;
+  --j-700: #354B60;
+  --j-600: #4B6882;
+  --j-500: #7394AC;
+  --j-200: #B8D0DE;
+  --j-100: #DCEAF2;
+  --j-50:  #F0F5F7;
+  --j-gold: #B8D0DE;
+  --j-gold-soft: #DCEAF2;
+  --j-ink: #101820;
+  --j-red: #C92A2A;
+  color: #101820;
+  background:
+    radial-gradient(56rem 34rem at 14% 18%, rgba(255, 255, 255, 0.96) 0%, rgba(240, 245, 247, 0) 64%),
+    radial-gradient(48rem 28rem at 86% 12%, rgba(115, 148, 172, 0.35) 0%, transparent 62%),
+    linear-gradient(160deg, #F0F5F7 0%, #DFECF3 52%, #B8D0DE 100%);
+}
+
+body:not([data-page="2"]) .reg-logo-name {
+  font-family: var(--font-helvetica);
+  font-weight: 700;
+  color: #101820;
+  letter-spacing: -0.025em;
+}
+body:not([data-page="2"]) .reg-logo-tag {
+  color: #354B60;
+  font-weight: 500;
+}
+body:not([data-page="2"]) .reg-char-img {
+  filter: drop-shadow(0 14px 22px rgba(53, 75, 96, 0.22));
+}
+body:not([data-page="2"]) .reg-card {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1.5px solid #C9DCE7;
+  border-radius: 20px;
+  box-shadow: 0 20px 48px -18px rgba(53, 75, 96, 0.26);
+}
+body:not([data-page="2"]) .reg-card::before {
+  background: linear-gradient(135deg, #354B60 0 56%, transparent 56%);
+}
+body:not([data-page="2"]) .reg-card::after {
+  background: linear-gradient(135deg, transparent 0 56%, #7394AC 56% 61%, transparent 61%);
+}
+body:not([data-page="2"]) .reg-card-head h1 {
+  color: #101820;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+body:not([data-page="2"]) .reg-card-head p {
+  color: #354B60;
+  font-weight: 500;
+}
+body:not([data-page="2"]) .rf input[type="text"],
+body:not([data-page="2"]) .rf input[type="number"],
+body:not([data-page="2"]) .rf input[type="date"],
+body:not([data-page="2"]) .rf select {
+  background: #FFFFFF;
+  border: 1.5px solid #9BB7CA;
+  border-radius: 10px;
+  color: #101820;
+}
+body:not([data-page="2"]) .rf input::placeholder {
+  color: #637D92;
+}
+body:not([data-page="2"]) .rf input:hover,
+body:not([data-page="2"]) .rf select:hover {
+  border-color: #354B60;
+}
+body:not([data-page="2"]) .rf input:focus-visible,
+body:not([data-page="2"]) .rf select:focus-visible {
+  outline: 3px solid rgba(115, 148, 172, 0.45);
+  outline-offset: 1px;
+  border-color: #354B60;
+  box-shadow: 0 0 0 4px rgba(115, 148, 172, 0.2);
+}
+body:not([data-page="2"]) .rf-opt {
+  background: #FFFFFF;
+  border: 1.5px solid #9BB7CA;
+  border-radius: 10px;
+  color: #354B60;
+}
+body:not([data-page="2"]) .rf-opt span {
+  color: #354B60;
+}
+body:not([data-page="2"]) .rf-opt:hover {
+  border-color: #354B60;
+  background: #F0F5F7;
+}
+body:not([data-page="2"]) .rf-opt input,
+body:not([data-page="2"]) .rf-check input {
+  accent-color: #354B60;
+}
+body:not([data-page="2"]) .rf-opt:has(input:checked) {
+  background: #E7F0F6;
+  border-color: #354B60;
+  box-shadow: inset 0 0 0 1px #354B60;
+}
+body:not([data-page="2"]) .rf-opt:has(input:checked) span {
+  color: #101820;
+  font-weight: 600;
+}
+body:not([data-page="2"]) .reg-btn {
+  background: linear-gradient(180deg, #47647E 0%, #354B60 100%);
+  color: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px -4px rgba(16, 24, 32, 0.32), 0 3px 0 #101820;
+  font-weight: 700;
+}
+body:not([data-page="2"]) .reg-err-summary {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  background: #FDF0EF;
+  border: 1.5px solid #E5A9A5;
+  color: #8C1C16;
+  font-size: 0.88rem;
+}
+body:not([data-page="2"]) .reg-err-summary strong {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+body:not([data-page="2"]) .reg-err-summary ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.2rem;
+}
+body:not([data-page="2"]) .reg-err-summary a {
+  color: #8C1C16;
+  font-weight: 600;
+  text-decoration: underline;
+}
+body:not([data-page="2"]) .reg-btn:hover {
+  filter: brightness(1.07);
+}
+
+/* =========================================================
+   HEADER, TOMBOL, & KARTU GLOBAL (HALAMAN 3, 4, 5)
+   ========================================================= */
+body:not([data-page="2"]) .app-header {
+  background: rgba(240, 245, 247, 0.78) !important;
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  border-bottom: 1px solid rgba(115, 148, 172, 0.3) !important;
+}
+body:not([data-page="2"]) .user-avatar-circle {
+  border: 2px solid #7394AC;
+  background: #DCEAF2;
+}
+body:not([data-page="2"]) .user-hud-name {
+  color: #101820;
+  font-weight: 700;
+}
+body:not([data-page="2"]) .user-hud-sub {
+  color: #354B60;
+}
+
+body:not([data-page="2"]) .eyebrow,
+body:not([data-page="2"]) .section-eyebrow {
+  color: #354B60;
+  letter-spacing: 0.04em;
+}
+body:not([data-page="2"]) .eyebrow-line {
+  background: #7394AC;
+}
+
+/* Tombol modern dengan radius terukur 12px (R-11: bedakan tombol dari badge 999px & kartu 20px) */
+body:not([data-page="2"]) .btn-primary,
+body:not([data-page="2"]) .btn-secondary {
+  border-radius: 12px;
+  min-height: 44px;
+  font-family: var(--font-helvetica);
+  font-weight: 600;
+  padding-inline: 1.45rem;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+body:not([data-page="2"]) .btn-primary {
+  background: linear-gradient(180deg, #47647E 0%, #354B60 100%);
+  border: 1.5px solid #283B4D;
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px -6px rgba(53, 75, 96, 0.45);
+}
+body:not([data-page="2"]) .btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #52728F 0%, #3D566E 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -6px rgba(53, 75, 96, 0.52);
+}
+body:not([data-page="2"]) .btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 4px 10px -4px rgba(53, 75, 96, 0.4);
+}
+body:not([data-page="2"]) .btn-secondary {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid #9BB7CA;
+  color: #101820;
+  box-shadow: none;
+}
+body:not([data-page="2"]) .btn-secondary:hover:not(:disabled) {
+  background: #FFFFFF;
+  border-color: #354B60;
+}
+
+/* Kartu Permukaan Solid Bersih (R-10: tanpa backdrop-filter pada kartu; elevasi selektif R-12) */
+body:not([data-page="2"]) .game-pick-card,
+body:not([data-page="2"]) .mindrush-card,
+body:not([data-page="2"]) .posttest-card,
+body:not([data-page="2"]) .closing-card {
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1.5px solid #C9DCE7 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 16px 38px -16px rgba(53, 75, 96, 0.2) !important;
+}
+
+body:not([data-page="2"]) .game-pick-card.card-shinfact { border-top: 5px solid #C92A2A !important; }
+body:not([data-page="2"]) .game-pick-card.card-requiz { border-top: 5px solid #354B60 !important; }
+body:not([data-page="2"]) .game-pick-card.card-mindrush { border-top: 5px solid #7394AC !important; }
+body:not([data-page="2"]) .game-pick-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 50px -16px rgba(53, 75, 96, 0.3) !important;
+}
+body:not([data-page="2"]) .game-pick-card .btn-primary {
+  background: linear-gradient(180deg, #47647E 0%, #354B60 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 18px -6px rgba(53, 75, 96, 0.42);
+}
+
+/* Arena Permainan: SHINFACT & MINDRUSH (elemen dalam rata tanpa shadow berlebih - R-12) */
+body:not([data-page="2"]) .stat-pill,
+body:not([data-page="2"]) .mindrush-mode-tag {
+  background: #FFFFFF;
+  border: 1.5px solid #B8D0DE;
+  border-radius: 12px;
+  color: #101820;
+  box-shadow: none;
+}
+body:not([data-page="2"]) .stat-pill span {
+  color: #354B60;
+}
+body:not([data-page="2"]) .stat-pill strong {
+  color: #101820;
+}
+body:not([data-page="2"]) .shinfact-zoom-controls {
+  background: #FFFFFF;
+  border: 1.5px solid #B8D0DE;
+}
+body:not([data-page="2"]) .sh-zoom-btn {
+  width: 44px;
+  height: 44px;
+  background: #354B60;
+  color: #FFFFFF;
+}
+body:not([data-page="2"]) .sh-zoom-label {
+  color: #101820;
+}
+body:not([data-page="2"]) .shinfact-board {
+  border: 3px solid rgba(255, 255, 255, 0.95);
+  border-radius: 18px;
+  box-shadow: 0 16px 38px -12px rgba(53, 75, 96, 0.28);
+}
+
+/* Komponen Susun Kata & Input MINDRUSH */
+body:not([data-page="2"]) .guess-answer-zone {
+  background: #F0F5F7;
+  border: 1.5px dashed #7394AC;
+  border-radius: 14px;
+}
+body:not([data-page="2"]) .guess-tile-btn,
+body:not([data-page="2"]) .choice-btn,
+body:not([data-page="2"]) .pt-opt-label {
+  background: #FFFFFF;
+  border: 1.5px solid #B8D0DE;
+  border-radius: 10px;
+  color: #101820;
+  box-shadow: none;
+}
+body:not([data-page="2"]) .guess-tile-btn:hover:not(:disabled),
+body:not([data-page="2"]) .choice-btn:hover:not(:disabled),
+body:not([data-page="2"]) .pt-opt-label:hover {
+  background: #E8F1F6;
+  border-color: #7394AC;
+  transform: translateY(-1px);
+}
+body:not([data-page="2"]) .guess-slot-chip {
+  background: #354B60;
+  border-color: #354B60;
+  color: #FFFFFF;
+  border-radius: 10px;
+}
+body:not([data-page="2"]) .mr-input {
+  background: #FFFFFF;
+  border: 1.5px solid #9BB7CA;
+  border-radius: 12px;
+  color: #101820;
+  padding: 0.75rem 1rem;
+}
+body:not([data-page="2"]) .mr-input:focus {
+  border-color: #354B60;
+  outline: 3px solid rgba(115, 148, 172, 0.35);
+}
+
+/* Modal Pertanyaan SHINFACT & Umpan Balik */
+.game-modal-backdrop {
+  background: rgba(16, 24, 32, 0.5) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+.game-modal-card {
+  background: #FFFFFF !important;
+  color: #101820 !important;
+  border: 1.5px solid #B8D0DE !important;
+  border-left: 6px solid #354B60 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 24px 60px -16px rgba(16, 24, 32, 0.35) !important;
+}
+.game-modal-card .game-modal-q {
+  font-family: var(--font-helvetica);
+  font-weight: 600;
+  color: #101820;
+}
+
+/* Pop-up Skor Akhir Game (.gres-*) */
+.gres-backdrop {
+  background: rgba(16, 24, 32, 0.52) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+.gres-card {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F0F5F7 100%) !important;
+  color: #101820 !important;
+  border: 2px solid #B8D0DE !important;
+  border-radius: 24px !important;
+  box-shadow: 0 26px 60px -16px rgba(16, 24, 32, 0.38) !important;
+  font-family: var(--font-helvetica);
+}
+.gres-msg {
+  font-family: var(--font-helvetica) !important;
+  color: #101820 !important;
+}
+.gres-score-label,
+.gres-time,
+.gres-score-num small {
+  color: #354B60 !important;
+}
+.gres-score-num {
+  font-family: var(--font-helvetica) !important;
+  color: #354B60 !important;
+}
+
+/* =========================================================
+   LEADERBOARD (MENGGANTIKAN TEMA PINK/WINE LAMA)
+   ========================================================= */
+.lb-page {
+  background:
+    radial-gradient(56rem 32rem at 12% 14%, rgba(255, 255, 255, 0.95) 0%, transparent 60%),
+    radial-gradient(48rem 28rem at 90% 8%, rgba(115, 148, 172, 0.4) 0%, transparent 62%),
+    linear-gradient(145deg, #F0F5F7 0%, #DCEAF2 50%, #B8D0DE 100%) !important;
+  --lb-wine: #354B60 !important;
+  --lb-rose: #4B6882 !important;
+  --lb-gold: #101820 !important;
+  font-family: var(--font-helvetica);
+}
+.lb-title {
+  font-family: var(--font-helvetica) !important;
+  color: #101820 !important;
+}
+.lb-title-icon {
+  background: #354B60 !important;
+  box-shadow: 0 6px 14px rgba(53, 75, 96, 0.3) !important;
+}
+.lb-champ {
+  background: rgba(255, 255, 255, 0.9) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 12px 28px -10px rgba(53, 75, 96, 0.2) !important;
+}
+.lb-g-shinfact .lb-champ-tag { background: #101820 !important; color: #F0F5F7 !important; }
+.lb-g-requiz .lb-champ-tag { background: #354B60 !important; color: #FFFFFF !important; }
+.lb-g-mindrush .lb-champ-tag { background: #7394AC !important; color: #FFFFFF !important; }
+
+.lb-avatar {
+  background: #E4EEF4 !important;
+  border-color: #B8D0DE !important;
+}
+.lb-g-shinfact .lb-avatar-lg { border-color: #7394AC !important; background: #E4EEF4 !important; }
+.lb-g-requiz .lb-avatar-lg { border-color: #354B60 !important; background: #DCEAF2 !important; }
+.lb-g-mindrush .lb-avatar-lg { border-color: #9BB7CA !important; background: #F0F5F7 !important; }
+
+.lb-champ-name,
+.lb-who > strong { color: #101820 !important; }
+.lb-g-shinfact .lb-champ-pts,
+.lb-g-requiz .lb-champ-pts,
+.lb-g-mindrush .lb-champ-pts { color: #354B60 !important; }
+.lb-muted { color: #7394AC !important; }
+.lb-time { color: #4B6882 !important; }
+
+.lb-state-msg {
+  margin: 0;
+  padding: 0.85rem 1.1rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid #B8D0DE;
+  color: #354B60;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.lb-row {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(184, 208, 222, 0.85);
+  box-shadow: none !important;
+}
+.lb-row.is-me {
+  border-color: #354B60;
+  box-shadow: 0 8px 20px -6px rgba(53, 75, 96, 0.26) !important;
+}
+.lb-rank {
+  background: #E6EFF5 !important;
+  color: #354B60 !important;
+  box-shadow: none !important;
+}
+.lb-row.is-me .lb-rank {
+  background: #354B60 !important;
+  color: #FFFFFF !important;
+}
+.lb-pill.lb-g-shinfact { background: #E4EEF4 !important; color: #101820 !important; }
+.lb-pill.lb-g-requiz { background: #354B60 !important; color: #FFFFFF !important; }
+.lb-pill.lb-g-mindrush { background: #DCEAF2 !important; color: #354B60 !important; }
+.lb-score b { color: #101820 !important; }
+.lb-bar { background: #DCEAF2 !important; }
+.lb-bar i { background: linear-gradient(90deg, #7394AC, #354B60) !important; }
+
+/* =========================================================
+   HALAMAN 4 (POST-TEST) & HALAMAN 5 (KALIMAT PENUTUP)
+   ========================================================= */
+body:not([data-page="2"]) .page-nav-footer {
+  border-top: 1px solid rgba(115, 148, 172, 0.32);
+}
+body:not([data-page="2"]) .pt-opt-label:has(input:checked) {
+  background: #E6EFF5;
+  border-color: #354B60;
+}
+body:not([data-page="2"]) .pt-opt-label input,
+body:not([data-page="2"]) .posttest-confirm-check input {
+  accent-color: #354B60;
+}
+
+body:not([data-page="2"]) .closing-manifesto {
+  color: #354B60;
+}
+body:not([data-page="2"]) .closing-slogan {
+  color: #354B60;
+  letter-spacing: 0.12em;
+}
+body:not([data-page="2"]) .closing-thanks {
+  background: #E8F1F6 !important;
+  border: 1.5px solid #B8D0DE !important;
+  border-radius: 16px;
+}
+body:not([data-page="2"]) .closing-services li {
+  background: #F0F5F7;
+  color: #101820;
+  border: 1.5px solid #9BB7CA;
+}
+body:not([data-page="2"]) .closing-actions {
+  border-top: 1px solid rgba(115, 148, 172, 0.25);
+}
+body:not([data-page="2"]) .app-footer {
+  background: rgba(240, 245, 247, 0.82);
+  color: #354B60;
+  border-top: 1px solid rgba(115, 148, 172, 0.28);
+}
+body:not([data-page="2"]) .app-footer .footer-link {
+  color: #101820;
+  text-decoration-color: #7394AC;
+}

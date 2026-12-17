@@ -151,14 +151,12 @@ window.PAHAM_AUDIO = (() => {
         width: 44px;
         height: 44px;
         border-radius: 999px;
-        border: 2px solid rgba(10, 71, 67, .28);
-        background: rgba(255, 252, 245, .92);
-        color: #0a4743;
+        border: 1.5px solid rgba(115, 148, 172, .45);
+        background: rgba(240, 245, 247, .96);
+        color: #354B60;
         display: grid;
         place-items: center;
-        box-shadow: 0 4px 14px rgba(10, 40, 38, .18);
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
+        box-shadow: 0 6px 16px rgba(16, 24, 32, .16);
         cursor: pointer;
         transition: transform .15s ease, background-color .15s ease, color .15s ease;
       }

@@ -1,27 +1,27 @@
-/* PAHAM HIV · Portal Admin (Light Clinical-Editorial Dashboard)
- * Selaras dengan palet merek PAHAM HIV: teal klinis (#0a4743 / #0d6f69),
- * permukaan netral bersih (#f4f7f6 / #ffffff), pita merah (#b3261e) sebagai aksen terkontrol.
+/* PAHAM HIV · Portal Admin (Sky-Mist Blue Clinical-Editorial Dashboard)
+ * Palet Referensi: #101820, #354B60, #7394AC, #B8D0DE, #F0F5F7
+ * Pita merah (#C92A2A) tetap sebagai aksen simbolis HIV & tindakan destruktif.
  */
 
 :root {
-  --adm-bg: #f3f7f6;
-  --adm-surface: #ffffff;
-  --adm-surface-alt: #f8fbfa;
-  --adm-border: #d5e2df;
-  --adm-border-strong: #b6cbc7;
-  --adm-ink: #0d2b29;
-  --adm-muted: #4b6562;
-  --adm-teal-900: #0a4743;
-  --adm-teal-700: #0d6f69;
-  --adm-teal-100: #e2f2ef;
-  --adm-teal-50: #f0f9f7;
-  --adm-red: #b3261e;
-  --adm-red-dark: #8c1c16;
-  --adm-red-soft: #fdf0ef;
-  --adm-amber: #8a5a00;
-  --adm-amber-soft: #fff6df;
-  --adm-font-display: "Fraunces", Georgia, serif;
-  --adm-font-ui: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+  --adm-bg: #F0F5F7;
+  --adm-surface: rgba(255, 255, 255, 0.9);
+  --adm-surface-alt: #F5F9FB;
+  --adm-border: #C9DCE7;
+  --adm-border-strong: #9BB7CA;
+  --adm-ink: #101820;
+  --adm-muted: #354B60;
+  --adm-teal-900: #101820;
+  --adm-teal-700: #354B60;
+  --adm-teal-100: #DCEAF2;
+  --adm-teal-50: #EDF4F8;
+  --adm-red: #C92A2A;
+  --adm-red-dark: #9E1F1F;
+  --adm-red-soft: #FDF0EF;
+  --adm-amber: #7A5200;
+  --adm-amber-soft: #FFF6DF;
+  --adm-font-display: "Helvetica Neue", "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --adm-font-ui: "Helvetica Neue", "Bricolage Grotesque", "Inter", system-ui, -apple-system, sans-serif;
   --adm-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
@@ -31,9 +31,10 @@ body {
   font-family: var(--adm-font-ui);
   color: var(--adm-ink);
   background:
-    radial-gradient(48rem 22rem at 92% -6%, rgba(210, 171, 82, .16), transparent 60%),
-    radial-gradient(42rem 20rem at 4% 0%, rgba(13, 111, 105, .1), transparent 58%),
-    var(--adm-bg);
+    radial-gradient(56rem 32rem at 10% 12%, rgba(255, 255, 255, .95), transparent 60%),
+    radial-gradient(48rem 26rem at 92% 4%, rgba(115, 148, 172, .34), transparent 60%),
+    linear-gradient(155deg, #F0F5F7 0%, #E1EEF5 55%, #B8D0DE 100%);
+  background-attachment: fixed;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
@@ -50,7 +51,7 @@ body {
 
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
-:focus-visible { outline: 3px solid #d2ab52; outline-offset: 2px; }
+:focus-visible { outline: 3px solid #7394AC; outline-offset: 2px; }
 
 /* ---------- Landing Login Admin ---------- */
 .adm-login-wrap {
@@ -67,11 +68,12 @@ button { cursor: pointer; touch-action: manipulation; }
   border: 1px solid var(--adm-border);
   border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 20px 50px -24px rgba(10, 71, 67, .24);
+  box-shadow: 0 22px 54px -22px rgba(16, 24, 32, .26);
 }
 .adm-login-hero {
-  background: linear-gradient(155deg, var(--adm-teal-900) 0%, #0e5f5a 100%);
-  color: #f4fbf9;
+  background:
+    radial-gradient(125% 95% at 14% 82%, #B8D0DE 0%, #7394AC 36%, #354B60 72%, #101820 100%);
+  color: #F0F5F7;
   padding: clamp(1.75rem, 4vw, 3rem);
   display: flex;
   flex-direction: column;
@@ -90,18 +92,18 @@ button { cursor: pointer; touch-action: manipulation; }
   font-size: .78rem;
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: #bfe6e1;
+  color: #B8D0DE;
   font-weight: 700;
 }
 .adm-hero-copy h1 {
   margin: 0;
-  font: 700 clamp(1.65rem, 3vw, 2.25rem)/1.18 var(--adm-font-display);
-  color: #ffffff;
+  font: 600 clamp(1.65rem, 3vw, 2.25rem)/1.18 var(--adm-font-display);
+  color: #FFFFFF;
   text-wrap: balance;
 }
 .adm-hero-copy p {
   margin: .85rem 0 0;
-  color: #d7efeb;
+  color: #F0F5F7;
   font-size: .96rem;
   line-height: 1.6;
 }
@@ -117,9 +119,9 @@ button { cursor: pointer; touch-action: manipulation; }
   align-items: flex-start;
   gap: .6rem;
   font-size: .88rem;
-  color: #e6f6f3;
+  color: #F0F5F7;
 }
-.adm-feature-list svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: #e6c36e; }
+.adm-feature-list svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: #FFFFFF; }
 
 .adm-login-panel {
   padding: clamp(1.75rem, 4vw, 3rem);
@@ -147,12 +149,12 @@ button { cursor: pointer; touch-action: manipulation; }
   font-size: .98rem;
   transition: border-color .15s, box-shadow .15s;
 }
-.adm-input:focus { border-color: var(--adm-teal-700); box-shadow: 0 0 0 4px rgba(13, 111, 105, .14); outline: none; }
+.adm-input:focus-visible { border-color: var(--adm-teal-700); outline: 3px solid #354B60; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(115, 148, 172, .22); }
 .adm-toggle-vis {
   position: absolute;
-  right: 4px;
-  width: 38px;
-  height: 38px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -216,9 +218,7 @@ button { cursor: pointer; touch-action: manipulation; }
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(255, 255, 255, .92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, .97);
   border-bottom: 1px solid var(--adm-border);
 }
 .adm-topbar-inner {
@@ -232,7 +232,8 @@ button { cursor: pointer; touch-action: manipulation; }
   flex-wrap: wrap;
 }
 .adm-topbar-brand { display: flex; align-items: center; gap: .7rem; }
-.adm-topbar-brand strong { display: block; font: 800 1.05rem/1.1 var(--adm-font-display); color: var(--adm-ink); }
+.adm-topbar-title,
+.adm-topbar-brand strong { margin: 0; display: block; font: 700 1.08rem/1.15 var(--adm-font-display); color: var(--adm-ink); }
 .adm-topbar-brand span { font-size: .78rem; color: var(--adm-muted); font-weight: 600; }
 .adm-topbar-actions { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
 
@@ -272,7 +273,7 @@ button { cursor: pointer; touch-action: manipulation; }
 }
 .adm-notice.is-ok {
   background: var(--adm-teal-50);
-  border-color: #b4dcd5;
+  border-color: #B8D0DE;
   color: var(--adm-teal-900);
 }
 .adm-notice strong { display: block; margin-bottom: .15rem; }
@@ -355,8 +356,8 @@ button { cursor: pointer; touch-action: manipulation; }
   flex-wrap: wrap;
 }
 .adm-tab {
-  min-height: 40px;
-  padding: .4rem .9rem;
+  min-height: 44px;
+  padding: .45rem .95rem;
   border: 0;
   border-radius: 9px;
   background: transparent;
@@ -367,7 +368,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .adm-tab.is-active {
   background: #fff;
   color: var(--adm-teal-900);
-  box-shadow: 0 1px 4px rgba(10, 71, 67, .12);
+  box-shadow: 0 1px 4px rgba(53, 75, 96, .14);
 }
 
 .adm-filters {
@@ -408,10 +409,10 @@ button { cursor: pointer; touch-action: manipulation; }
 }
 .adm-table td {
   padding: .78rem 1rem;
-  border-bottom: 1px solid #e8f0ee;
+  border-bottom: 1px solid #E3EDF3;
   vertical-align: middle;
 }
-.adm-table tbody tr:hover { background: #f9fcfb; }
+.adm-table tbody tr:hover { background: #F5F9FC; }
 .adm-table tbody tr:last-child td { border-bottom: 0; }
 .adm-num { font-family: var(--adm-font-mono); font-variant-numeric: tabular-nums; font-weight: 700; }
 
@@ -424,20 +425,20 @@ button { cursor: pointer; touch-action: manipulation; }
   font-weight: 700;
   white-space: nowrap;
 }
-.adm-badge-active { background: #dff4ea; color: #0b5d3b; }
-.adm-badge-archived { background: #edeff0; color: #475257; }
-.adm-badge-shinfact { background: #fff0bd; color: #7a5200; }
-.adm-badge-requiz { background: #f3e0e8; color: #7a0f3a; }
-.adm-badge-mindrush { background: #ffe4ea; color: #a81236; }
-.adm-badge-none { background: #f1f4f4; color: #617471; }
+.adm-badge-active { background: #DFF3EA; color: #0B5D3B; }
+.adm-badge-archived { background: #E9EFF3; color: #354B60; }
+.adm-badge-shinfact { background: #101820; color: #F0F5F7; }
+.adm-badge-requiz { background: #354B60; color: #FFFFFF; }
+.adm-badge-mindrush { background: #DCEAF2; color: #354B60; }
+.adm-badge-none { background: #EEF3F6; color: #546E84; }
 
 .adm-col-action { width: 64px; text-align: center; }
 .adm-icon-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   border: 1px solid var(--adm-border);
   background: #fff;
@@ -480,26 +481,27 @@ button { cursor: pointer; touch-action: manipulation; }
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgba(10, 32, 30, .58);
-  backdrop-filter: blur(4px);
+  background: rgba(16, 24, 32, .52);
+  backdrop-filter: blur(6px);
 }
 .adm-modal {
   width: min(100%, 460px);
   background: #fff;
   border: 1px solid var(--adm-border);
-  border-radius: 18px;
+  border-radius: 20px;
   padding: 1.5rem;
-  box-shadow: 0 24px 60px rgba(10, 32, 30, .28);
+  box-shadow: 0 24px 60px rgba(16, 24, 32, .3);
   display: grid;
   gap: .95rem;
 }
+.adm-modal h2,
 .adm-modal h3 { margin: 0; font: 700 1.25rem/1.25 var(--adm-font-display); color: var(--adm-ink); }
 .adm-modal p { margin: 0; font-size: .92rem; color: var(--adm-muted); line-height: 1.55; }
 .adm-modal-note {
   padding: .75rem .9rem;
   border-radius: 10px;
   background: var(--adm-teal-50);
-  border: 1px solid #bfe3dd;
+  border: 1px solid #B8D0DE;
   color: var(--adm-teal-900);
   font-size: .86rem;
   font-weight: 600;

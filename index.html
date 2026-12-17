@@ -1,27 +1,22 @@
 <!doctype html>
-<html lang="id" class="dark">
+<html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#2b1613">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#7394AC">
   <title>PAHAM HIV: Edukasi Interaktif HIV/AIDS</title>
   <meta name="description" content="PAHAM HIV: Website edukasi interaktif HIV/AIDS, pencegahan ABCDE, pengurangan stigma terhadap ODHIV, permainan edukatif, dan evaluasi pemahaman.">
   <meta property="og:title" content="PAHAM HIV">
   <meta property="og:description" content="Kenali HIV/AIDS, pahami cara pencegahan, dan uji pengetahuanmu bersama PAHAM HIV.">
   <meta property="og:type" content="website">
   <script>
-    /* Terapkan tema tersimpan (atau preferensi sistem) sebelum render pertama agar tidak berkedip */
+    /* Tema cerah Sky-Mist (#F0F5F7 / #7394AC) aktif secara bawaan agar tampilan segar dan konsisten */
     (function () {
       try {
-        var raw = localStorage.getItem("paham_hiv_session_v1") || sessionStorage.getItem("paham_hiv_session_v1");
-        var theme = raw ? JSON.parse(raw).theme : null;
-        if (theme !== "light" && theme !== "dark") {
-          theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-        }
-        document.documentElement.classList.toggle("dark", theme === "dark");
+        document.documentElement.classList.remove("dark");
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute("content", theme === "dark" ? "#2b1613" : "#f6f0e4");
+        if (m) m.setAttribute("content", "#7394AC");
       } catch (e) {}
     })();
   </script>
@@ -37,6 +32,7 @@
   <link rel="stylesheet" href="assets/journey.css">
   <link rel="stylesheet" href="assets/polish.css">
   <link rel="stylesheet" href="assets/bright.css">
+  <link rel="stylesheet" href="assets/sky-theme.css">
   <script src="assets/js/config.js" defer></script>
   <script src="assets/js/audio.js" defer></script>
   <script src="assets/js/storage.js" defer></script>

@@ -295,12 +295,12 @@
   }
 
   /* ---------- Modal Konfirmasi Soft-Reset Leaderboard ---------- */
-  function openResetModal() {
+  function openResetModal(openerEl = null) {
     const activeCount = state.scores.filter((s) => !s.hidden_from_leaderboard).length;
     modalRoot.innerHTML = `
       <div class="adm-modal-backdrop" id="adm-reset-bd" role="dialog" aria-modal="true" aria-labelledby="adm-reset-title">
         <div class="adm-modal">
-          <h3 id="adm-reset-title">Reset Leaderboard Pengguna?</h3>
+          <h2 id="adm-reset-title">Reset Leaderboard Pengguna?</h2>
           <p>Tindakan ini akan menyembunyikan <strong>${activeCount} nilai aktif</strong> sehingga papan Leaderboard yang dilihat pengguna kembali kosong untuk sesi baru.</p>
           <div class="adm-modal-note">
             Semua data peserta dan nilai game TIDAK dihapus. Seluruh riwayat tetap tersimpan aman dan bertanda "Diarsipkan" agar hanya Admin yang bisa melihatnya.
@@ -312,18 +312,19 @@
         </div>
       </div>`;
 
-    const close = () => {
+    const close = (restoreFocus = true) => {
       modalRoot.innerHTML = "";
       window.removeEventListener("keydown", onKey);
+      if (restoreFocus && openerEl && typeof openerEl.focus === "function") openerEl.focus();
     };
     const onKey = (e) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") close(true);
     };
     window.addEventListener("keydown", onKey);
     modalRoot.querySelector("#adm-reset-bd").addEventListener("click", (e) => {
-      if (e.target.id === "adm-reset-bd") close();
+      if (e.target.id === "adm-reset-bd") close(true);
     });
-    modalRoot.querySelector("#adm-reset-cancel").addEventListener("click", close);
+    modalRoot.querySelector("#adm-reset-cancel").addEventListener("click", () => close(true));
 
     const confirmBtn = modalRoot.querySelector("#adm-reset-confirm");
     confirmBtn.focus();
@@ -378,7 +379,7 @@
   }
 
   /* ---------- Modal Konfirmasi Hapus Permanen 1 Data ---------- */
-  function openDeleteModal({ kind, id, label }) {
+  function openDeleteModal({ kind, id, label, openerEl = null }) {
     if (!kind || !id) return;
     const isParticipant = kind === "participant";
     const desc = isParticipant
@@ -388,7 +389,7 @@
     modalRoot.innerHTML = `
       <div class="adm-modal-backdrop" id="adm-del-bd" role="dialog" aria-modal="true" aria-labelledby="adm-del-title">
         <div class="adm-modal">
-          <h3 id="adm-del-title">Hapus Data Permanen?</h3>
+          <h2 id="adm-del-title">Hapus Data Permanen?</h2>
           <p>${desc}</p>
           <div class="adm-modal-warn">
             Tindakan ini tidak dapat dibatalkan. Data akan terhapus dari database dan tampilan Admin.
@@ -400,18 +401,19 @@
         </div>
       </div>`;
 
-    const close = () => {
+    const close = (restoreFocus = true) => {
       modalRoot.innerHTML = "";
       window.removeEventListener("keydown", onKey);
+      if (restoreFocus && openerEl && typeof openerEl.focus === "function") openerEl.focus();
     };
     const onKey = (e) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") close(true);
     };
     window.addEventListener("keydown", onKey);
     modalRoot.querySelector("#adm-del-bd").addEventListener("click", (e) => {
-      if (e.target.id === "adm-del-bd") close();
+      if (e.target.id === "adm-del-bd") close(true);
     });
-    modalRoot.querySelector("#adm-del-cancel").addEventListener("click", close);
+    modalRoot.querySelector("#adm-del-cancel").addEventListener("click", () => close(true));
 
     const confirmBtn = modalRoot.querySelector("#adm-del-confirm");
     confirmBtn.focus();
@@ -747,7 +749,7 @@
           <div class="adm-topbar-brand">
             ${ribbonSvg()}
             <div>
-              <strong>Admin PAHAM HIV</strong>
+              <h1 class="adm-topbar-title">Admin PAHAM HIV</h1>
               <span>Pemantauan Data Responden &amp; Nilai Game</span>
             </div>
           </div>
@@ -879,6 +881,8 @@
 
     refreshBtn.addEventListener("click", async () => {
       refreshBtn.disabled = true;
+      const labelEl = refreshBtn.querySelector("span");
+      if (labelEl) labelEl.textContent = "Memuat...";
       await authenticateAndLoad(state.passcode, { silent: true });
       renderDashboard();
       announce("Data dashboard diperbarui.");
@@ -895,7 +899,7 @@
     });
 
     if (resetLbBtn) {
-      resetLbBtn.addEventListener("click", openResetModal);
+      resetLbBtn.addEventListener("click", () => openResetModal(resetLbBtn));
     }
 
     tableSlot.addEventListener("click", (e) => {
@@ -904,7 +908,8 @@
       openDeleteModal({
         kind: btn.dataset.delKind,
         id: btn.dataset.delId,
-        label: btn.dataset.delLabel || "Responden"
+        label: btn.dataset.delLabel || "Responden",
+        openerEl: btn
       });
     });
   }

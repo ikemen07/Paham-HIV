@@ -358,7 +358,7 @@ window.PAHAM_GAMES = (() => {
         <div class="arena-header">
           <div>
             <span class="eyebrow text-brand">Game 01 · SHINFACT</span>
-            <h3 class="font-serif arena-title">Temukan 10 Pita Merah Tersembunyi</h3>
+            <h1 class="font-serif arena-title">Temukan 10 Pita Merah Tersembunyi</h1>
             <p class="arena-sub">Ketuk atau klik 10 pita merah pada ilustrasi klinik di bawah. Setiap pita membuka 1 pertanyaan Mitos atau Fakta.</p>
           </div>
           <div class="arena-stats">
@@ -576,7 +576,7 @@ window.PAHAM_GAMES = (() => {
     const startedAt = Date.now();
     let finished = false;
 
-    container.innerHTML = `<iframe class="quizila-frame" src="assets/quizila/index.html" title="REQUIZ Quizilla: kartu pertanyaan"></iframe>`;
+    container.innerHTML = `<iframe class="quizila-frame" src="assets/quizila/index.html" width="1280" height="720" title="REQUIZ Quizilla: kartu pertanyaan"></iframe>`;
     const frame = container.querySelector("iframe");
 
     function onMessage(e) {
@@ -637,7 +637,7 @@ window.PAHAM_GAMES = (() => {
           <div class="arena-header">
             <div>
               <span class="eyebrow text-brand">Game 03 · MINDRUSH</span>
-              <h3 class="font-serif arena-title">Teka-Teki, Susun Huruf &amp; Kata</h3>
+              <h1 class="font-serif arena-title">Teka-Teki, Susun Huruf &amp; Kata</h1>
               <p class="arena-sub">Baca petunjuk dengan saksama, lalu susun ubin huruf/kata atau ketik jawaban yang paling tepat.</p>
             </div>
             <div class="arena-stats">

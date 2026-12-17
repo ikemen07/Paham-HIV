@@ -417,6 +417,7 @@ window.PAHAM_ADVENTURE = (() => {
 
     container.innerHTML = `
       <section class="adv" aria-label="Perjalanan Pengetahuan PAHAM HIV. Scroll ke bawah untuk berjalan maju.">
+        <h1 class="sr-only">Perjalanan Pengetahuan PAHAM HIV</h1>
         <div class="adv-stage">
           <div class="adv-sky" aria-hidden="true"></div>
           <div class="adv-clouds" data-f="0.03" aria-hidden="true">

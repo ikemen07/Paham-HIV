@@ -9,24 +9,59 @@
   <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="styles.css">
   <style>
-    /* Hanya latar yang dibuat lebih cerah; kartu, huruf, dan gerakan tetap sama persis dengan berkas asli. */
-    html, body { height: 100%; height: 100dvh; margin: 0; overflow: hidden; }
+    /* Tema Sky-Mist Blue (#F0F5F7, #B8D0DE, #7394AC, #354B60, #101820) selaras dengan referensi */
+    :root {
+      --background: #F0F5F7;
+      --foreground: #101820;
+      --muted-foreground: #354B60;
+      --card-ink: #F0F5F7;
+      --brand: #B8D0DE;
+      --input: rgba(115, 148, 172, 0.45);
+      --default-font-family: "Helvetica Neue", "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+    }
+    html, body { height: 100%; height: 100dvh; margin: 0; overflow: hidden; color: #101820; font-family: var(--default-font-family); }
     body {
       background:
-        radial-gradient(60rem 28rem at 85% -6%, rgba(255, 236, 170, .85), transparent 62%),
-        radial-gradient(46rem 22rem at 8% 6%, rgba(255, 255, 255, .9), transparent 60%),
-        linear-gradient(180deg, #a9dcff 0%, #d8f1ff 42%, #fff4d6 100%);
+        radial-gradient(58rem 32rem at 12% 14%, rgba(255, 255, 255, .96), transparent 62%),
+        radial-gradient(50rem 28rem at 88% 8%, rgba(115, 148, 172, .38), transparent 62%),
+        linear-gradient(155deg, #F0F5F7 0%, #DFECF3 48%, #B8D0DE 100%);
       background-attachment: fixed;
     }
-    .qz-root { background: transparent; height: 100%; min-height: 0; }
+    .qz-root { background: transparent; height: 100%; min-height: 0; color: #101820; }
     #kartu { position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
+    /* Variasi kartu biru-slate harmonis dari palet referensi */
+    .bg-q1 { background: linear-gradient(155deg, #354B60 0%, #223344 100%) !important; }
+    .bg-q2 { background: linear-gradient(155deg, #4B6882 0%, #354B60 100%) !important; }
+    .bg-q3 { background: linear-gradient(155deg, #5C7E99 0%, #3A536A 100%) !important; }
+    .bg-q4 { background: linear-gradient(155deg, #2B3F52 0%, #16222E 100%) !important; }
+    .bg-q5 { background: linear-gradient(155deg, #436079 0%, #2B4054 100%) !important; }
+    .bg-q6 { background: linear-gradient(155deg, #53748F 0%, #354B60 100%) !important; }
+    .bg-q7 { background: linear-gradient(155deg, #31475C 0%, #1B2936 100%) !important; }
+    .bg-q8 { background: linear-gradient(155deg, #62849E 0%, #3E5870 100%) !important; }
+    [data-card] {
+      box-shadow: 0 18px 38px -12px rgba(16, 24, 32, 0.34), inset 0 1px 0 rgba(240, 245, 247, 0.25);
+    }
+    [data-card]:focus-visible {
+      outline: 3px solid #101820 !important;
+      outline-offset: 3px !important;
+    }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    [data-dialog-content] {
+      border-radius: 22px;
+      box-shadow: 0 26px 60px -16px rgba(16, 24, 32, 0.42);
+    }
+    .font-serif { font-family: "Helvetica Neue", "Bricolage Grotesque", "Inter", system-ui, sans-serif !important; font-weight: 600; }
   </style>
   <script src="../js/data.js"></script>
   <script src="main.js" defer></script>
 </head>
 <body>
-  <div class="text-foreground qz-root">
+  <main class="text-foreground qz-root" aria-label="Permainan REQUIZ">
+    <h1 class="sr-only">REQUIZ Quizilla Pertanyaan Pilihan Ganda HIV/AIDS</h1>
     <div id="kartu"></div>
-  </div>
+  </main>
 </body>
 </html>

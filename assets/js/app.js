@@ -52,15 +52,10 @@
   const routeAnnouncerEl = document.getElementById("route-announcer");
   let hasNavigated = false;
 
-  function applyTheme(theme) {
-    const isDark = theme !== "light";
-    document.documentElement.classList.toggle("dark", isDark);
+  function applyTheme() {
+    document.documentElement.classList.remove("dark");
     const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute("content", isDark ? "#030304" : "#f8f5ef");
-    if (themeBtn) {
-      themeBtn.textContent = isDark ? "Terang" : "Gelap";
-      themeBtn.setAttribute("aria-label", isDark ? "Ganti ke mode terang" : "Ganti ke mode gelap");
-    }
+    if (themeMeta) themeMeta.setAttribute("content", "#7394AC");
   }
 
   if (themeBtn) {
@@ -155,16 +150,17 @@
   };
   window.PAHAM_APP_RESET_SESSION = confirmReset;
 
-  /* Halaman 3 (game) dan 5 (penutup) memakai tema cerah dan muat dalam satu layar (tanpa scroll). */
+  /* Semua halaman selain Perjalanan 2D (page 2) memakai tema cerah Sky-Mist;
+     halaman game aktif (3) dan penutup (5) muat dalam satu layar. */
   function syncViewport() {
     const state = STORAGE.getState();
     const page = state.currentPage;
-    const bright = page === 3 || page === 5;
+    const bright = page !== 2;
     const fit = (page === 3 && Boolean(state.selectedGame)) || page === 5;
     document.body.classList.toggle("is-bright", bright);
     document.body.classList.toggle("is-fit", fit);
     document.body.classList.toggle("has-hdr", fit && page === 3);
-    document.documentElement.classList.toggle("dark", bright ? false : state.theme !== "light");
+    document.documentElement.classList.remove("dark");
     if (fit) window.scrollTo(0, 0);
   }
 

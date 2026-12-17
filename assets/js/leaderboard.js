@@ -110,8 +110,20 @@ window.PAHAM_LEADERBOARD = (() => {
     const old = document.getElementById("lb-page");
     if (old) old.remove();
 
+    const page = document.createElement("div");
+    page.id = "lb-page";
+    page.className = "lb-page";
+    page.innerHTML = `
+      <div class="lb-wrap" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+        <h1 id="lb-title" class="lb-title"><span class="lb-title-icon" aria-hidden="true">${TROPHY}</span>LEADERBOARD</h1>
+        <p class="lb-state-msg" role="status">Memuat papan peringkat...</p>
+      </div>`;
+    document.body.appendChild(page);
+    document.body.classList.add("lb-open");
+
     const local = loadPublic();
     let all = sorted(local);
+    let remoteError = false;
     if (window.PAHAM_CLOUD && window.PAHAM_CLOUD.enabled) {
       const remote = await window.PAHAM_CLOUD.fetchScores();
       if (remote) {
@@ -119,8 +131,12 @@ window.PAHAM_LEADERBOARD = (() => {
         const ids = new Set(remote.map((e) => e.id));
         const pending = local.filter((e) => !ids.has(e.id) && e.id === highlightId);
         all = sorted([...remote, ...pending]);
+      } else {
+        remoteError = true;
       }
     }
+
+    if (!document.body.contains(page)) return;
 
     /* Peringkat dihitung per game: skor tertinggi, lalu waktu tercepat */
     const rankIn = new Map();
@@ -142,7 +158,7 @@ window.PAHAM_LEADERBOARD = (() => {
           <span class="lb-champ-tag">${TROPHY} JUARA 1 • ${g.tag}</span>
           ${
             e
-              ? `<span class="lb-avatar lb-avatar-lg"><img src="${avatarOf(e.jk)}" alt=""></span>
+              ? `<span class="lb-avatar lb-avatar-lg"><img src="${avatarOf(e.jk)}" alt="" width="72" height="72"></span>
                  <strong class="lb-champ-name">${esc(e.name)}</strong>
                  <span class="lb-champ-pts">${e.score} pts</span>
                  <small class="lb-time">${time(e)}</small>`
@@ -155,7 +171,7 @@ window.PAHAM_LEADERBOARD = (() => {
     const row = (e, isMe) => `
       <li class="lb-row ${isMe ? "is-me" : ""}">
         <span class="lb-rank">${rankIn.get(e.id) || "–"}</span>
-        <span class="lb-avatar"><img src="${avatarOf(e.jk)}" alt=""></span>
+        <span class="lb-avatar"><img src="${avatarOf(e.jk)}" alt="" width="40" height="40"></span>
         <span class="lb-who">
           <strong>${isMe ? `Kamu (${esc(e.name)})` : esc(e.name)}</strong>
           <span class="lb-meta"><em class="lb-pill lb-g-${e.game}">${esc(labelOf(e.game))}</em><small class="lb-time">${time(e)}</small></span>
@@ -166,27 +182,31 @@ window.PAHAM_LEADERBOARD = (() => {
         </span>
       </li>`;
 
-    const page = document.createElement("div");
-    page.id = "lb-page";
-    page.className = "lb-page";
     page.innerHTML = `
       <div class="lb-wrap" role="dialog" aria-modal="true" aria-labelledby="lb-title">
         <h1 id="lb-title" class="lb-title"><span class="lb-title-icon" aria-hidden="true">${TROPHY}</span>LEADERBOARD</h1>
+        ${remoteError ? '<p class="lb-state-msg" role="status">Menampilkan skor tersimpan di perangkat ini karena server belum terjangkau.</p>' : ""}
         <div class="lb-podium">${GAMES.map(podium).join("")}</div>
+        ${all.length === 0 ? '<p class="lb-state-msg">Belum ada skor tercatat di papan peringkat saat ini.</p>' : ""}
         ${rows.length ? `<ol class="lb-list">${rows.map((e) => row(e, false)).join("")}</ol>` : ""}
         ${me ? `<ol class="lb-list lb-list-me">${row(me, true)}</ol>` : ""}
         <button type="button" class="btn-primary btn-lg lb-posttest" id="lb-posttest-btn">Posttest</button>
       </div>`;
-    document.body.appendChild(page);
-    document.body.classList.add("lb-open");
 
-    const btn = page.querySelector("#lb-posttest-btn");
-    btn.focus({ preventScroll: true });
-    btn.addEventListener("click", () => {
+    const proceed = () => {
+      window.removeEventListener("keydown", onEsc);
       page.remove();
       document.body.classList.remove("lb-open");
       if (typeof window.PAHAM_APP_GO_POSTTEST === "function") window.PAHAM_APP_GO_POSTTEST();
-    });
+    };
+    const onEsc = (e) => {
+      if (e.key === "Escape") proceed();
+    };
+    window.addEventListener("keydown", onEsc);
+
+    const btn = page.querySelector("#lb-posttest-btn");
+    btn.focus({ preventScroll: true });
+    btn.addEventListener("click", proceed);
   }
 
   /* Hapus permanen skor lokal berdasarkan id skor atau participantId (dipakai oleh Admin) */

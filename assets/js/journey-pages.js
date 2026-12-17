@@ -28,8 +28,8 @@ window.PAHAM_JOURNEY_PAGES = (() => {
     mainEl.innerHTML = `
       <section class="reg" aria-labelledby="reg-title">
         <div class="reg-bg" aria-hidden="true">
-          <svg class="reg-wave" viewBox="0 0 1440 320" preserveAspectRatio="none"><path d="M0 220C260 120 520 150 760 200S1200 260 1440 150V320H0Z" fill="#14958c"/><path d="M0 250C300 170 560 200 800 240S1220 290 1440 210V320H0Z" fill="#0d6f69"/><path d="M0 214C260 114 520 144 760 194S1200 254 1440 144" fill="none" stroke="#d2ab52" stroke-width="5"/></svg>
-          <svg class="reg-swoosh" viewBox="0 0 520 420" preserveAspectRatio="none"><path d="M120 0C220 90 330 120 520 110V420C400 340 300 250 120 0Z" fill="#14958c" opacity=".92"/><path d="M80 0C190 100 320 140 520 130" fill="none" stroke="#d2ab52" stroke-width="5"/></svg>
+          <svg class="reg-wave" viewBox="0 0 1440 320" preserveAspectRatio="none"><path d="M0 220C260 120 520 150 760 200S1200 260 1440 150V320H0Z" fill="#7394AC"/><path d="M0 250C300 170 560 200 800 240S1220 290 1440 210V320H0Z" fill="#354B60"/><path d="M0 214C260 114 520 144 760 194S1200 254 1440 144" fill="none" stroke="#B8D0DE" stroke-width="5"/></svg>
+          <svg class="reg-swoosh" viewBox="0 0 520 420" preserveAspectRatio="none"><path d="M120 0C220 90 330 120 520 110V420C400 340 300 250 120 0Z" fill="#7394AC" opacity=".88"/><path d="M80 0C190 100 320 140 520 130" fill="none" stroke="#F0F5F7" stroke-width="4"/></svg>
           <span class="mega m1">${MEGA}</span><span class="mega m2">${MEGA}</span><span class="mega m3">${MEGA}</span>
           <span class="ico i-cross">${I.cross}</span><span class="ico i-heart">${I.heart}</span><span class="ico i-steth">${I.steth}</span>
           <span class="ico i-pill">${I.pill}</span><span class="ico i-leaf">${I.leaf}</span>
@@ -57,6 +57,7 @@ window.PAHAM_JOURNEY_PAGES = (() => {
               <p>Program Edukasi HIV/AIDS</p>
             </header>
             <form id="identity-form" class="reg-form" novalidate>
+              <div id="reg-error-summary" class="reg-err-summary hidden" role="alert" tabindex="-1"></div>
               <div class="rf">
                 <label for="id-nama">Nama</label>
                 <input id="id-nama" name="nama" type="text" required minlength="2" maxlength="80" autocomplete="nickname" aria-describedby="err-nama" value="${val("nama")}" />
@@ -116,6 +117,33 @@ window.PAHAM_JOURNEY_PAGES = (() => {
       </section>`;
 
     const form = mainEl.querySelector("#identity-form");
+    const summaryEl = form.querySelector("#reg-error-summary");
+    const fieldTargetIds = {
+      nama: "id-nama",
+      jk: "jk-laki",
+      umur: "id-umur",
+      status: "id-status",
+      domisili: "id-domisili",
+      tanggal: "id-tanggal",
+      setuju: "id-setuju"
+    };
+    const firstJk = form.querySelector('input[name="jk"]');
+    if (firstJk) firstJk.id = "jk-laki";
+
+    function syncSummary() {
+      if (!summaryEl || summaryEl.classList.contains("hidden")) return;
+      const items = Object.keys(validators)
+        .map((f) => ({ f, msg: form.querySelector(`#err-${f}`).textContent }))
+        .filter((x) => Boolean(x.msg));
+      if (items.length === 0) {
+        summaryEl.classList.add("hidden");
+        summaryEl.innerHTML = "";
+      } else {
+        summaryEl.innerHTML = `<strong>Periksa kembali ${items.length} isian berikut:</strong><ul>${items
+          .map((x) => `<li><a href="#${fieldTargetIds[x.f]}">${esc(x.msg)}</a></li>`)
+          .join("")}</ul>`;
+      }
+    }
     const validators = {
       nama: (v) => (!v || v.length < 2 ? "Nama wajib diisi, minimal 2 karakter." : ""),
       jk: (v) => (!v ? "Pilih salah satu jenis kelamin." : ""),
@@ -162,7 +190,10 @@ window.PAHAM_JOURNEY_PAGES = (() => {
           if (read(f) !== "" || el.classList.contains("is-invalid")) validate(f);
         });
         const onChange = () => {
-          if (el.classList.contains("is-invalid")) validate(f);
+          if (el.classList.contains("is-invalid")) {
+            validate(f);
+            syncSummary();
+          }
           saveDraft();
         };
         el.addEventListener("input", onChange);
@@ -172,14 +203,30 @@ window.PAHAM_JOURNEY_PAGES = (() => {
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      let bad = false;
+      const failed = [];
       Object.keys(validators).forEach((f) => {
-        if (validate(f)) bad = true;
+        if (validate(f)) failed.push({ f, msg: form.querySelector(`#err-${f}`).textContent });
       });
-      if (bad) {
-        const first = form.querySelector(".is-invalid");
-        if (first) first.focus();
+      if (failed.length > 0) {
+        if (failed.length > 1 && summaryEl) {
+          summaryEl.innerHTML = `<strong>Periksa kembali ${failed.length} isian berikut:</strong><ul>${failed
+            .map((x) => `<li><a href="#${fieldTargetIds[x.f]}">${esc(x.msg)}</a></li>`)
+            .join("")}</ul>`;
+          summaryEl.classList.remove("hidden");
+          summaryEl.focus();
+        } else {
+          if (summaryEl) {
+            summaryEl.classList.add("hidden");
+            summaryEl.innerHTML = "";
+          }
+          const first = form.querySelector(".is-invalid");
+          if (first) first.focus();
+        }
         return;
+      }
+      if (summaryEl) {
+        summaryEl.classList.add("hidden");
+        summaryEl.innerHTML = "";
       }
       onSubmit({
         nama: read("nama"),
