@@ -86,13 +86,13 @@ p { text-wrap: pretty; }
   .reg-btn, .jbtn, .btn-primary { border: 2px solid ButtonText; }
 }
 
-/* ---------- Buku pengetahuan: ukuran konsisten di semua halaman (spread / pencegahan / sampul) ---------- */
+/* ---------- Buku pengetahuan: ukuran konsisten di desktop, proporsional tanpa terpotong di HP ---------- */
 .jbook { --jbook-page-h: 345px; }
 .jbook-page { min-height: var(--jbook-page-h); }
-@media (max-width: 900px) { .jbook { --jbook-page-h: 380px; } }
-@media (max-width: 720px) { .jbook { --jbook-page-h: 360px; } }
-/* Lebar kartu buku dikunci agar tidak ikut menyusut/melebar mengikuti isi halaman */
-.jcard-respawn { width: min(calc(100vw - 2rem), 820px); }
-@media (max-width: 720px) { .jbook { --jbook-page-h: 400px; } }
-@media (max-width: 400px) { .jbook { --jbook-page-h: 450px; } }
-@media (max-width: 340px) { .jbook { --jbook-page-h: 470px; } }
+@media (max-width: 900px) { .jbook { --jbook-page-h: 340px; } }
+.jcard-respawn { width: min(calc(100vw - 1.5rem), 820px); }
+@media (max-width: 720px) {
+  .jbook { --jbook-page-h: auto; }
+  .jbook-page { min-height: 0; padding: .85rem; }
+  .jbook-page.is-blank { display: none; }
+}

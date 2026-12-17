@@ -1258,9 +1258,10 @@ window.PAHAM_ADVENTURE = (() => {
         openOverlay(`
           <div class="jvideo-modal pop" role="dialog" aria-modal="true" aria-label="Video edukasi bukan menular tapi peduli">
             <div class="jvideo-frame">
-              <video id="adv-auto-video" class="jvideo-el" width="1280" height="720" autoplay playsinline>
+              <video id="adv-auto-video" class="jvideo-el" width="1280" height="720" ${CONFIG.VIDEO.poster ? `poster="${esc(CONFIG.VIDEO.poster)}"` : ""} autoplay playsinline controls preload="auto">
                 <source src="${esc(CONFIG.VIDEO.src)}" type="video/mp4">
               </video>
+              <button type="button" class="jvideo-unmute hidden" id="adv-video-unmute">Nyalakan Suara Video</button>
               <div class="jvideo-fallback hidden" id="adv-video-fb">
                 <p class="font-serif jvideo-fb-title">Bukan Menular, Tapi Peduli</p>
                 <p id="adv-fb-text"></p>
@@ -1270,8 +1271,20 @@ window.PAHAM_ADVENTURE = (() => {
         `);
 
         const vEl = overlayRoot.querySelector("#adv-auto-video");
+        const unmuteBtn = overlayRoot.querySelector("#adv-video-unmute");
         const fbEl = overlayRoot.querySelector("#adv-video-fb");
         const fbText = overlayRoot.querySelector("#adv-fb-text");
+
+        if (unmuteBtn) {
+          unmuteBtn.addEventListener("click", () => {
+            vEl.muted = false;
+            unmuteBtn.classList.add("hidden");
+            vEl.play().catch(() => {});
+          });
+        }
+        vEl.addEventListener("volumechange", () => {
+          if (!vEl.muted && unmuteBtn) unmuteBtn.classList.add("hidden");
+        });
 
         const finishVideo = () => {
           videoDone = true;
@@ -1314,8 +1327,9 @@ window.PAHAM_ADVENTURE = (() => {
         const playPromise = vEl.play();
         if (playPromise && typeof playPromise.catch === "function") {
           playPromise.catch(() => {
-            /* Jika browser memblokir autoplay bersuara, fallback putar mute otomatis tanpa meminta tombol tonton */
+            /* Jika browser memblokir autoplay bersuara, putar mute otomatis + tampilkan tombol nyalakan suara */
             vEl.muted = true;
+            if (unmuteBtn) unmuteBtn.classList.remove("hidden");
             vEl.play().catch(runFallbackStoryboard);
           });
         }
@@ -1541,6 +1555,8 @@ window.PAHAM_ADVENTURE = (() => {
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
+    const vv = window.visualViewport || null;
+    if (vv) vv.addEventListener("resize", onResize);
     const io = new IntersectionObserver(
       ([e]) => {
         visible = e.isIntersecting;
@@ -1572,6 +1588,7 @@ window.PAHAM_ADVENTURE = (() => {
       if (tapCleanup) tapCleanup();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      if (vv) vv.removeEventListener("resize", onResize);
       window.removeEventListener("keydown", onKeydown);
       io.disconnect();
       if (ro) ro.disconnect();

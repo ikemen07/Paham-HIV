@@ -24,9 +24,10 @@ body[data-page="2"] .app-main {
   min-height: 0;
   overflow-x: clip;
 }
+html:has(body[data-page="2"]),
 body[data-page="2"],
 body[data-page="2"] #top {
-  background: #62bdec;
+  background: #dcae62;
 }
 
 /* ---------- Layer transisi swipe-up ---------- */
@@ -148,8 +149,8 @@ body[data-page="2"] #top {
    ========================================================= */
 .adv { position: relative; font-family: var(--font-ui); }
 .adv-stage {
-  position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; min-height: 100svh;
-  overflow: hidden; isolation: isolate; background: #7ccbf0; contain: layout paint;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: auto;
+  overflow: hidden; isolation: isolate; background: #7ccbf0;
 }
 .adv-sky { position: absolute; inset: 0; background: linear-gradient(180deg, #62bdec 0%, #a5dcf3 52%, #d8f0f7 78%); }
 .adv-sky::after { content: ""; position: absolute; right: -6%; top: -18%; width: 46%; aspect-ratio: 1; background: radial-gradient(circle, rgba(255, 244, 205, .85), rgba(255, 244, 205, 0) 66%); }
@@ -307,8 +308,8 @@ body[data-page="2"] #top {
 }
 
 .jcard {
-  width: min(100%, 620px); max-height: calc(100svh - 2rem); overflow-y: auto;
-  padding: clamp(1.1rem, 2.5vw, 1.8rem);
+  width: min(100%, 620px); max-height: calc(100% - 1.5rem); overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: clamp(1rem, 2.5vw, 1.8rem);
   background: var(--parch); color: var(--parch-ink);
   border: 5px solid var(--wood); border-radius: 18px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, .35), 0 6px 0 var(--wood-d);
@@ -408,6 +409,12 @@ body[data-page="2"] #top {
 .jvideo-banner.is-alert { background: var(--j-red); color: #fff; }
 .jvideo-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; }
 .jvideo-el { width: 100%; height: 100%; object-fit: contain; display: block; }
+.jvideo-unmute {
+  position: absolute; top: .75rem; right: .75rem; z-index: 4;
+  min-height: 44px; padding: .45rem .95rem; border-radius: 999px;
+  border: 2px solid #fff; background: rgba(179, 38, 30, .92); color: #fff;
+  font: 700 .85rem var(--font-ui); box-shadow: 0 6px 18px rgba(0, 0, 0, .4);
+}
 .jvideo-fallback { display: grid; place-content: center; text-align: center; padding: 2rem; height: 100%; gap: .75rem; }
 .jvideo-fb-title { margin: 0; font-size: 1.5rem; color: var(--j-gold-soft); }
 

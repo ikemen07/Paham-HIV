@@ -56,9 +56,14 @@ window.PAHAM_TRANSITION = (() => {
       }
       await cover.finished;
 
-      swap();
+      /* Batalkan transform pada #app-main SEBELUM swap() agar position:fixed (.adv-stage di Page 2)
+         tidak terjebak containing-block bertansformasi dan startY terukur akurat = 0. */
       if (main) {
         main.getAnimations().forEach((a) => a.cancel());
+        main.style.transform = "";
+      }
+      swap();
+      if (main && document.body.dataset.page !== "2") {
         main.animate(
           [{ transform: "translateY(12vh)" }, { transform: "translateY(0)" }],
           { duration: 420, easing: "cubic-bezier(.2,.7,.2,1)" }
